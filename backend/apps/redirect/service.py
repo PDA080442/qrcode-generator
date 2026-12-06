@@ -159,6 +159,8 @@ def snapshot(dest: QrDestination) -> dict:
         "expires_at": dest.expires_at.isoformat() if dest.expires_at else "",
         "rules": rules,
         "scan_count": dest.scan_count,
+        "code_id": str(dest.code_id) if dest.code_id else "",
+        "folder_id": dest.code.folder_id if dest.code_id and dest.code else None,
         "safe": _safe_map([url for url in urls if url]),
     }
 
@@ -167,7 +169,7 @@ def load_destination(key: str) -> dict | None:
     cached = get_entry(f"qr:{key}")
     if cached is not None:
         return cached
-    row = QrDestination.objects.filter(key=key).first()
+    row = QrDestination.objects.select_related("code").filter(key=key).first()
     if row is None:
         return None
     payload = snapshot(row)
@@ -612,9 +614,10 @@ def decide(record: dict, *, ua: str, language: str, geo: str, unlocked: bool, po
             return {"action": "password", "status": 200}
         if not password_ok(record["password_hash"], posted):
             return {"action": "password", "status": 401}
+    default = record.get("default_url") or record.get("destination") or ""
     bare = choose(
         record["rules"],
-        record.get("default_url") or record.get("destination") or "",
+        default,
         key=record.get("key") or record.get("slug") or "",
         scan_count=record.get("scan_count", record.get("click_count", 0)),
         ua=ua,
@@ -627,7 +630,11 @@ def decide(record: dict, *, ua: str, language: str, geo: str, unlocked: bool, po
     host = (urlsplit(target).hostname or "").lower()
     if host and HostBlock.objects.filter(host=host).exists():
         return {"action": "warning", "host": host}
-    return {"action": "redirect", "url": target}
+    variant = "default" if bare == default else "rule"
+    for rule in record["rules"]:
+        if isinstance(rule, dict) and rule.get("kind") == "ab" and rule.get("url") == bare:
+            variant = "ab"
+    return {"action": "redirect", "url": target, "variant": variant}
 
 
 def mark_expired(kind: str, ident: str) -> None:
@@ -639,25 +646,46 @@ def mark_expired(kind: str, ident: str) -> None:
         drop_entry(f"s:{ident}")
 
 
-def note_hit(kind: str, ident: str, count: bool) -> None:
+def note_hit(
+    kind: str, ident: str, count: bool, request=None, record=None, variant: str = ""
+) -> None:
+    from apps.analytics.collect import build_event, is_bot, owner_skip
+    from apps.redirect.rules import language_name
     from infrastructure.metrics import increment
     from infrastructure.queue import queue_from_settings
 
+    payload: dict = {"kind": kind, "key": ident, "count": bool(count)}
+    if request is not None and is_bot(request.META.get("HTTP_USER_AGENT", "")):
+        payload["count"] = False
+    elif count and request is not None and record is not None and settings.ANALYTICS_COLLECTION:
+        if owner_skip(request, record.get("owner_id")):
+            payload["count"] = False
+        else:
+            enriched = dict(record)
+            enriched["language"] = language_name(request.META.get("HTTP_ACCEPT_LANGUAGE", ""))
+            payload["event"] = build_event(request, kind, ident, enriched, variant)
     try:
-        queue_from_settings().enqueue(
-            "record_redirect", {"kind": kind, "key": ident, "count": count}
-        )
+        queue_from_settings().enqueue("record_redirect", payload)
     except Exception:
         increment("redirect_queue_dropped")
 
 
 def record_redirect(payload: dict) -> str:
-    if not isinstance(payload, dict) or not payload.get("count"):
+    if not isinstance(payload, dict):
+        return "ok"
+    counted = bool(payload.get("count"))
+    event = payload.get("event")
+    if event and settings.ANALYTICS_COLLECTION:
+        from apps.analytics.collect import store
+
+        if not store(event):
+            counted = False
+    if not counted:
         return "ok"
     key = str(payload.get("key") or "")
     if payload.get("kind") == "short":
         ShortLink.objects.filter(slug=key).update(click_count=F("click_count") + 1)
-    else:
+    elif payload.get("kind") == "qr":
         QrDestination.objects.filter(key=key).update(scan_count=F("scan_count") + 1)
     return "ok"
 

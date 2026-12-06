@@ -122,6 +122,7 @@ def render_code(request, body: RenderIn):
 
 
 def _mount() -> None:
+    from apps.api.analytics_api import register as register_analytics
     from apps.api.auth_api import register as register_auth
     from apps.api.cabinet_api import register as register_cabinet
     from apps.api.dynamic_api import register as register_dynamic
@@ -129,6 +130,7 @@ def _mount() -> None:
     register_auth(api)
     register_cabinet(api)
     register_dynamic(api)
+    register_analytics(api)
 
 
 _mount()

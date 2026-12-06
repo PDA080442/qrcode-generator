@@ -185,8 +185,20 @@ if REDIRECT_SCHEME not in {"https", "http"}:
     raise ImproperlyConfigured("REDIRECT_SCHEME must be https or http")
 REDIRECT_CACHE_SECONDS = int(os.environ.get("REDIRECT_CACHE_SECONDS", "5"))
 GEO_SOURCE = os.environ.get("GEO_SOURCE", "none").strip().lower() or "none"
-if GEO_SOURCE not in {"none", "header"}:
-    raise ImproperlyConfigured("GEO_SOURCE must be none or header")
+if GEO_SOURCE not in {"none", "header", "local"}:
+    raise ImproperlyConfigured("GEO_SOURCE must be none, header, or local")
+GEOIP_PATH = os.environ.get("GEOIP_PATH", "").strip()
+ANALYTICS_COLLECTION = _flag("ANALYTICS_COLLECTION", "false")
+SHOWCASE_COUNTER = _flag("SHOWCASE_COUNTER", "false")
+SCAN_IP_MODE = os.environ.get("SCAN_IP_MODE", "none").strip().lower() or "none"
+if SCAN_IP_MODE not in {"none", "truncated", "hash", "full"}:
+    raise ImproperlyConfigured("SCAN_IP_MODE must be none, truncated, hash, or full")
+SCAN_RETENTION_DAYS = int(os.environ.get("SCAN_RETENTION_DAYS", "0"))
+AGGREGATE_RETENTION_DAYS = int(os.environ.get("AGGREGATE_RETENTION_DAYS", "0"))
+SCAN_DEDUPE_SECONDS = int(os.environ.get("SCAN_DEDUPE_SECONDS", "60"))
+SCAN_VISITOR_SALT = os.environ.get("SCAN_VISITOR_SALT", "provisional")
+GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+METRIKA_COUNTER_ID = os.environ.get("METRIKA_COUNTER_ID", "").strip()
 ACCOUNT_DELETE_DYNAMIC = os.environ.get("ACCOUNT_DELETE_DYNAMIC", "retire").strip().lower()
 if ACCOUNT_DELETE_DYNAMIC not in {"retire", "hold"}:
     raise ImproperlyConfigured("ACCOUNT_DELETE_DYNAMIC must be retire or hold")

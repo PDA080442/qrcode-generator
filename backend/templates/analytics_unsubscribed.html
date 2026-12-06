@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.unsub.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.unsub.title' %}</h1>
+  <p>{% t 'pages.unsub.body' %}</p>
+{% endblock %}

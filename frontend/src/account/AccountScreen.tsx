@@ -45,6 +45,7 @@ export function AccountScreen() {
   const [scanner, setScanner] = useState("");
   const [shortSlug, setShortSlug] = useState("");
   const [shortUrl, setShortUrl] = useState("");
+  const [metrika, setMetrika] = useState(false);
 
   async function reload(nextQuery = query, nextFolder = folder) {
     const params = new URLSearchParams();
@@ -388,6 +389,11 @@ export function AccountScreen() {
         <Button onClick={() => void createShort()}>
           {t("account.createShort")}
         </Button>
+        <SwitchField
+          label={t("account.metrika")}
+          checked={metrika}
+          onChange={setMetrika}
+        />
       </div>
       <div className="row">
         <Button
@@ -478,7 +484,13 @@ export function AccountScreen() {
   async function createShort() {
     const response = await api("/api/v1/links", {
       method: "POST",
-      body: JSON.stringify({ slug: shortSlug, url: shortUrl }),
+      body: JSON.stringify({
+        slug: shortSlug,
+        url: shortUrl,
+        utm: metrika
+          ? { utm_medium: "qr", utm_campaign: shortSlug, utm_content: "qr" }
+          : undefined,
+      }),
     });
     if (!response.ok) {
       setError(t("warn.generic"));

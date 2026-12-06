@@ -197,20 +197,7 @@ export function BuilderScreen() {
   );
 }
 
-export function AnalyticsScreen() {
-  const { t } = useI18n();
-  return (
-    <div className="stack">
-      <h1>{t("analytics.title")}</h1>
-      <div
-        className="chart-frame"
-        role="img"
-        aria-label={t("analytics.empty")}
-      />
-      <StatusBlock kind="empty" title={t("analytics.empty")} />
-    </div>
-  );
-}
+export { AnalyticsScreen } from "../analytics/AnalyticsScreen";
 
 export function HelpScreen() {
   const { t } = useI18n();

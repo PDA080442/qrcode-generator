@@ -143,6 +143,7 @@ class SecurityHeadersMiddleware:
             or path.startswith("/e/")
             or path.startswith("/status/")
             or path.startswith("/report/")
+            or path.startswith("/n/")
             or path.startswith("/api/")
             or path == "/metrics"
         )

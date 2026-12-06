@@ -36,11 +36,16 @@ def _language(request) -> str:
 
 
 def _geo(request) -> str:
-    if settings.GEO_SOURCE != "header":
+    if settings.GEO_SOURCE == "header":
+        raw = request.headers.get("X-QR-Geo", "").strip().lower()
+        if len(raw) == 2 and raw.isalpha():
+            return raw
         return ""
-    raw = request.headers.get("X-QR-Geo", "").strip().lower()
-    if len(raw) == 2 and raw.isalpha():
-        return raw
+    if settings.GEO_SOURCE == "local":
+        from apps.analytics.collect import client_ip
+        from apps.analytics.geo import country_for
+
+        return country_for(client_ip(request))
     return ""
 
 
@@ -68,10 +73,10 @@ def _redirect(url: str) -> HttpResponse:
 def _finish(request, kind: str, ident: str, record: dict, result: dict) -> HttpResponse:
     if result["action"] == "expire":
         mark_expired(kind, ident)
-        note_hit(kind, ident, False)
+        note_hit(kind, ident, False, request, record)
         return _gate(request, "expired")
     if result["action"] == "gate":
-        note_hit(kind, ident, False)
+        note_hit(kind, ident, False, request, record)
         return _gate(request, result["state"])
     if result["action"] == "password":
         return _page(
@@ -81,14 +86,14 @@ def _finish(request, kind: str, ident: str, record: dict, result: dict) -> HttpR
             result["status"],
         )
     if result["action"] == "warning":
-        note_hit(kind, ident, False)
+        note_hit(kind, ident, False, request, record)
         return _page(
             request,
             "redirect_gate.html",
             {"state": "warning", "host": result["host"]},
             200,
         )
-    note_hit(kind, ident, True)
+    note_hit(kind, ident, True, request, record, result.get("variant", ""))
     increment("redirect_total")
     response = _redirect(result["url"])
     posted = request.POST.get("password") if request.method == "POST" else None
@@ -152,6 +157,15 @@ def short_link(request, slug: str):
 
 
 def _render_landing(request, page: LandingPage) -> HttpResponse:
+    if settings.ANALYTICS_COLLECTION:
+        note_hit(
+            "landing",
+            page.slug,
+            True,
+            request,
+            {"owner_id": page.owner_id, "utm": {}},
+            "",
+        )
     return _page(
         request,
         "landing_page.html",

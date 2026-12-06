@@ -29,6 +29,9 @@ def landing(request):
     hosted = hosted_page(request)
     if hosted is not None:
         return hosted
+    from apps.analytics.collect import note_showcase
+
+    note_showcase()
     return render(request, "landing.html")
 
 
@@ -63,6 +66,7 @@ def robots(request):
             "Disallow: /p/",
             "Disallow: /e/",
             "Disallow: /status/",
+            "Disallow: /n/",
             "Disallow: /metrics",
             "Disallow: /healthz",
             "Disallow: /admin/",

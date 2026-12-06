@@ -93,3 +93,5 @@ APEX_HOST=localhost sh deploy/certs/make-dev-cert.sh
 Публичная регистрация выключена: `PUBLIC_SIGNUP=false`. Форма и `POST /api/v1/auth/register` при этом флаге недоступны. Аккаунт создаёт сотрудник приглашением. Флаг в конфигурации есть, по умолчанию он не включён.
 
 Динамический переход описан в `docs/redirect-contract.md`. Для локальной печати задайте одноразовый `PUBLIC_BASE_URL`. `GEO_SOURCE` по умолчанию `none`, `ACCOUNT_DELETE_DYNAMIC` по умолчанию `retire`. `LANDING_BASE_HOST` и `STATUS_CHANNEL` пустые, пока домен и канал не выбраны.
+
+Аналитика описана в `docs/analytics.md`. `ANALYTICS_COLLECTION` и `SHOWCASE_COUNTER` по умолчанию выключены. `SCAN_RETENTION_DAYS=0` значит, что срок хранения не задан.

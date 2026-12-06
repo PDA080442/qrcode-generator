@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import path
 
+from apps.analytics.views import place, unsubscribe
 from apps.api.adapter import api
 from apps.pages import views as pages
 from apps.redirect.views import (
@@ -36,6 +37,8 @@ urlpatterns = [
     path("api/v1/guide/", pages.api_guide, name="api-guide"),
     path("api/v1/", api.urls),
     path("r/<str:key>", redirect_key, name="redirect-key"),
+    path("r/<str:key>/place", place, name="redirect-place"),
+    path("n/<str:token>", unsubscribe, name="unsubscribe"),
     path("s/<str:slug>", short_link, name="short-link"),
     path("p/<str:slug>", landing_page, name="landing-page"),
     path("p/<str:slug>/form", landing_form, name="landing-form"),

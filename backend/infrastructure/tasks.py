@@ -7,7 +7,7 @@ import uuid
 
 logger = logging.getLogger("qr.tasks")
 
-STUB_TASK_NAMES = ("render_pdf_eps", "send_email", "aggregate_analytics")
+STUB_TASK_NAMES = ("render_pdf_eps", "send_email")
 RENDER_TASK = "render_static"
 _RESULTS: dict[str, tuple[bytes, str]] = {}
 
@@ -35,14 +35,9 @@ def send_email(payload: dict) -> None:
     run_stub("send_email", payload)
 
 
-def aggregate_analytics(payload: dict) -> None:
-    run_stub("aggregate_analytics", payload)
-
-
 STUB_TASKS = {
     "render_pdf_eps": render_pdf_eps,
     "send_email": send_email,
-    "aggregate_analytics": aggregate_analytics,
 }
 
 
@@ -69,4 +64,32 @@ def record_redirect(payload: dict) -> str:
     return run_record(payload)
 
 
-REAL_TASKS = {RENDER_TASK: render_static, "record_redirect": record_redirect}
+def aggregate_analytics(payload: dict) -> str:
+    from datetime import date
+
+    from apps.analytics.collect import purge_raw, rollup
+    from apps.analytics.notify import send_due_digests
+
+    day = None
+    if isinstance(payload, dict) and payload.get("day"):
+        day = date.fromisoformat(str(payload["day"]))
+    written = rollup(day)
+    removed = purge_raw()
+    sent = send_due_digests()
+    logger.info(
+        "aggregate_analytics",
+        extra={
+            "event": "aggregate_analytics",
+            "written": written,
+            "removed": removed,
+            "sent": sent,
+        },
+    )
+    return "ok"
+
+
+REAL_TASKS = {
+    RENDER_TASK: render_static,
+    "record_redirect": record_redirect,
+    "aggregate_analytics": aggregate_analytics,
+}

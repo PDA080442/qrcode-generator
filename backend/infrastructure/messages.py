@@ -55,6 +55,13 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Дальше размер растёт вместе с дистанцией чтения. Это не замер камер и не гарантия."
         ),
         "pages.help.disclaimer": "Оценка не является гарантией сканирования.",
+        "pages.help.uniqueTitle": "Как считаются уникальные сканы",
+        "pages.help.uniqueBody": (
+            "Уникальный скан — это один и тот же усечённый сетевой адрес, устройство, "
+            "система и язык в течение суток. Соль меняется по суткам, исходный адрес не хранится. "
+            "Это предварительная методика. Кросс-сайтовый идентификатор не используется. "
+            "Сбор событий выключен, пока его не включат в конфигурации."
+        ),
         "pages.privacy.title": "Политика конфиденциальности",
         "pages.privacy.lead": (
             "Текст политики ещё не подготовлен. Его нужно согласовать до начала "
@@ -109,6 +116,25 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.status.channelOn": "Канал оповещения задан.",
         "pages.status.channelOff": "Канал оповещения не задан.",
         "errors.forms_closed": "Сбор данных выключен",
+        "errors.analytics_off": "Сбор событий выключен",
+        "pages.place.title": "Место сканирования",
+        "pages.place.lead": (
+            "Точные координаты записываются только после отдельного согласия. "
+            "Обычный переход координаты не запрашивает."
+        ),
+        "pages.place.consent": "Я соглашаюсь записать координаты этого скана",
+        "pages.place.lat": "Широта",
+        "pages.place.lng": "Долгота",
+        "pages.place.send": "Отправить",
+        "pages.place.saved": "Координаты записаны.",
+        "pages.place.closed": "Сбор событий выключен.",
+        "pages.place.missing": "Код не найден.",
+        "pages.unsub.title": "Рассылка отключена",
+        "pages.unsub.body": "Письма о сканах больше не отправляются.",
+        "mail.digestSubject": "Сводка сканов",
+        "mail.digestBody": "Сканов за период: {count}. Отписаться: {link}",
+        "mail.alertSubject": "Порог сканов",
+        "mail.alertBody": "Сканов за сутки: {count}. Отписаться: {link}",
         "pages.guide.title": "Формат ошибок API",
         "pages.guide.lead": (
             "Ответы об ошибках на /api/v1 устроены одинаково. "
@@ -183,6 +209,13 @@ MESSAGES: dict[str, dict[str, str]] = {
             "This is not a camera measurement and it is not a guarantee."
         ),
         "pages.help.disclaimer": "The score is not a guarantee that a camera will scan the code.",
+        "pages.help.uniqueTitle": "How a unique scan is counted",
+        "pages.help.uniqueBody": (
+            "A unique scan is the same truncated network address, device, system, and language "
+            "during one day. The salt changes each day, and the original address is not stored. "
+            "This method is provisional. A cross-site identifier is not used. "
+            "Event collection stays off until configuration turns it on."
+        ),
         "pages.privacy.title": "Privacy policy",
         "pages.privacy.lead": (
             "The policy text is not written yet. It has to be agreed before any personal "
@@ -237,6 +270,25 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.status.channelOn": "An alert channel is set.",
         "pages.status.channelOff": "An alert channel is not set.",
         "errors.forms_closed": "Data collection is off",
+        "errors.analytics_off": "Event collection is off",
+        "pages.place.title": "Scan location",
+        "pages.place.lead": (
+            "Precise coordinates are stored only after a separate consent. "
+            "An ordinary redirect does not ask for them."
+        ),
+        "pages.place.consent": "I agree to store the coordinates of this scan",
+        "pages.place.lat": "Latitude",
+        "pages.place.lng": "Longitude",
+        "pages.place.send": "Send",
+        "pages.place.saved": "The coordinates were stored.",
+        "pages.place.closed": "Event collection is off.",
+        "pages.place.missing": "The code was not found.",
+        "pages.unsub.title": "Mailing is off",
+        "pages.unsub.body": "Scan mail will not be sent.",
+        "mail.digestSubject": "Scan summary",
+        "mail.digestBody": "Scans in the period: {count}. Unsubscribe: {link}",
+        "mail.alertSubject": "Scan threshold",
+        "mail.alertBody": "Scans today: {count}. Unsubscribe: {link}",
         "pages.guide.title": "API error format",
         "pages.guide.lead": (
             "Error responses under /api/v1 share one shape. "

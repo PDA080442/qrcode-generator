@@ -27,10 +27,10 @@ def send_email(payload: dict) -> None:
 
 
 @app.task(name="aggregate_analytics")
-def aggregate_analytics(payload: dict) -> None:
-    from infrastructure.tasks import run_stub
+def aggregate_analytics(payload: dict) -> str:
+    from infrastructure.tasks import aggregate_analytics as run_aggregate
 
-    run_stub("aggregate_analytics", payload)
+    return run_aggregate(payload)
 
 
 @app.task(name="render_static")
