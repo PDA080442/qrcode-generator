@@ -43,6 +43,17 @@ def probe_database():
         admin.close()
 
 
+def _run(script: Path, env: dict[str, str]) -> None:
+    completed = subprocess.run(
+        ["sh", str(script)],
+        check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr or completed.stdout
+
+
 def test_postgres_and_storage_backup_roundtrip(probe_database, tmp_path):
     storage = tmp_path / "storage"
     storage.mkdir()
@@ -67,13 +78,13 @@ def test_postgres_and_storage_backup_roundtrip(probe_database, tmp_path):
             "BACKUP_RETENTION_DAYS": "3650",
         }
     )
-    subprocess.run(["sh", str(BACKUP)], check=True, env=env)
+    _run(BACKUP, env)
 
     with _client(probe_database) as conn:
         conn.execute("DROP TABLE backup_probe")
     (storage / "probe.txt").unlink()
 
-    subprocess.run(["sh", str(RESTORE)], check=True, env=env)
+    _run(RESTORE, env)
 
     with _client(probe_database) as conn:
         note = conn.execute("SELECT note FROM backup_probe WHERE id = 1").fetchone()[0]

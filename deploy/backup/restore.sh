@@ -20,17 +20,26 @@ test -f "$SRC/postgres.dump"
 test -f "$SRC/storage.tar.gz"
 mkdir -p "$STORAGE_LOCAL_ROOT"
 
-export PGPASSWORD="$POSTGRES_PASSWORD"
+# A pg_dump newer than the server writes SET transaction_timeout (PostgreSQL 17+).
+# PostgreSQL 16 rejects that parameter, so it is removed before the script runs.
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT INT TERM
 pg_restore \
   --clean \
   --if-exists \
   --no-owner \
-  --exit-on-error \
+  --file="$workdir/restore.sql" \
+  "$SRC/postgres.dump"
+grep -v -E '^SET transaction_timeout ' "$workdir/restore.sql" > "$workdir/restore.filtered.sql"
+
+export PGPASSWORD="$POSTGRES_PASSWORD"
+psql \
+  --set ON_ERROR_STOP=1 \
   --host="$POSTGRES_HOST" \
   --port="$POSTGRES_PORT" \
   --username="$POSTGRES_USER" \
   --dbname="$POSTGRES_DB" \
-  "$SRC/postgres.dump"
+  --file="$workdir/restore.filtered.sql"
 unset PGPASSWORD
 
 find "$STORAGE_LOCAL_ROOT" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
