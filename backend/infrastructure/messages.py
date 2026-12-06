@@ -45,6 +45,17 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Сервис не выдаёт идентификатор СБП и не оформляет знаки под вид "
             "Честного ЗНАКа, ФНС или Госуслуг."
         ),
+        "pages.help.printTitle": "Печать",
+        "pages.help.printBody": (
+            "Вокруг знака оставляют тихую зону и вылет. Для печати лучше вектор: "
+            "SVG, PDF или EPS. Файл остаётся в цветах экрана, типография переводит его в краску."
+        ),
+        "pages.help.sizeTitle": "Размер",
+        "pages.help.sizeBody": (
+            "Стартовый ориентир для визитки и листовки — сторона не меньше 2 см. "
+            "Дальше размер растёт вместе с дистанцией чтения. Это не замер камер и не гарантия."
+        ),
+        "pages.help.disclaimer": "Оценка не является гарантией сканирования.",
         "pages.privacy.title": "Политика конфиденциальности",
         "pages.privacy.lead": (
             "Текст политики ещё не подготовлен. Его нужно согласовать до начала "
@@ -124,6 +135,19 @@ MESSAGES: dict[str, dict[str, str]] = {
             "The service does not issue an SBP identifier and does not dress marks "
             "up to look like Chestny ZNAK, the tax service, or Gosuslugi."
         ),
+        "pages.help.printTitle": "Print",
+        "pages.help.printBody": (
+            "Leave a quiet zone and a bleed around the mark. A vector file is better "
+            "for print: SVG, PDF, or EPS. The file stays in screen colours; "
+            "the shop converts it to ink."
+        ),
+        "pages.help.sizeTitle": "Size",
+        "pages.help.sizeBody": (
+            "A starting guide for a card or a flyer is a side of at least 2 cm. "
+            "Beyond that the size grows with the reading distance. "
+            "This is not a camera measurement and it is not a guarantee."
+        ),
+        "pages.help.disclaimer": "The score is not a guarantee that a camera will scan the code.",
         "pages.privacy.title": "Privacy policy",
         "pages.privacy.lead": (
             "The policy text is not written yet. It has to be agreed before any personal "

@@ -4,7 +4,7 @@ export function contrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
   const value = hex.replace("#", "");
   const channels = [0, 2, 4].map((offset) => {
     const channel = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;

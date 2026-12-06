@@ -3,7 +3,13 @@ import "./ui.css";
 
 export function IconWarning() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      aria-hidden="true"
+    >
       <path
         fill="currentColor"
         d="M12 3 2 20h20L12 3zm1 13h-2v-2h2v2zm0-4h-2V9h2v3z"
@@ -14,7 +20,13 @@ export function IconWarning() {
 
 export function IconLock() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      aria-hidden="true"
+    >
       <path
         fill="currentColor"
         d="M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10h1zm2 0h6V8a3 3 0 0 0-6 0v2z"
@@ -55,6 +67,7 @@ export function TextField({
   hint,
   error,
   inputMode = "text",
+  type = "text",
 }: {
   id: string;
   label: string;
@@ -63,6 +76,7 @@ export function TextField({
   hint?: string;
   error?: string;
   inputMode?: "text" | "numeric" | "tel";
+  type?: "text" | "password";
 }) {
   const hintId = useId();
   const errorId = useId();
@@ -74,6 +88,7 @@ export function TextField({
       <span>{label}</span>
       <input
         id={id}
+        type={type}
         value={value}
         inputMode={inputMode}
         aria-invalid={error ? true : undefined}

@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
+import { encodeMatrix } from "../qr/matrix";
+import type { LabReport } from "../qr/lab";
+import { defaultStyle, svgMarkup } from "../qr/render";
+import { CameraCheck, HelpLinks, ReferenceTable, ScoreBlock } from "./lab-ui";
 import {
   accountComplete,
   bikComplete,
@@ -48,27 +52,35 @@ export function LandingScreen() {
 
 export function LabScreen() {
   const { t } = useI18n();
+  const saved = window.sessionStorage.getItem("qr_lab_report");
+  let report: LabReport | null = null;
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved) as LabReport;
+      if (typeof parsed.score === "number") {
+        report = parsed;
+      }
+    } catch {
+      report = null;
+    }
+  }
+  const sample = svgMarkup(
+    encodeMatrix("https://example.com"),
+    defaultStyle(),
+    256,
+  );
   return (
     <div className="stack">
       <h1>{t("lab.title")}</h1>
       <p>{t("lab.note")}</p>
-      <Warning title={t("warn.scanTitle")}>{t("warn.scanBody")}</Warning>
-      <HelpTip
-        label={t("help.open")}
-        title={t("help.scanTitle")}
-        href="/help/#scan"
-      >
-        {t("help.scanBody")}
-      </HelpTip>
-      <DataTable
-        caption={t("table.caption")}
-        columns={[t("lab.check"), t("lab.result"), t("lab.limit")]}
-        rows={[
-          [t("lab.quiet"), t("lab.unset"), t("lab.unset")],
-          [t("lab.contrast"), t("lab.unset"), t("lab.unset")],
-        ]}
-        empty={t("table.empty")}
-      />
+      <p>{t("lab.notGuarantee")}</p>
+      <ScoreBlock report={report} />
+      <ReferenceTable />
+      <figure className="stage" aria-label={t("lab.caseGood")}>
+        <div dangerouslySetInnerHTML={{ __html: sample }} />
+      </figure>
+      <CameraCheck expected="https://example.com" />
+      <HelpLinks />
     </div>
   );
 }
@@ -164,6 +176,21 @@ export function HelpScreen() {
       >
         {t("help.honestBody")}
       </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.printTitle")}
+        href="/help/#print"
+      >
+        {t("help.printBody")}
+      </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.sizeTitle")}
+        href="/help/#size"
+      >
+        {t("help.sizeBody")}
+      </HelpTip>
+      <p>{t("help.disclaimer")}</p>
     </div>
   );
 }

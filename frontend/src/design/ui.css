@@ -126,6 +126,14 @@ td {
   padding: var(--space-3);
 }
 
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  display: inline-block;
+  vertical-align: text-bottom;
+}
+
 .warning svg,
 .banner svg,
 .privacy-mark svg {

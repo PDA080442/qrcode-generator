@@ -74,6 +74,9 @@ def test_help_page_and_open_graph_image():
     text = page.content.decode()
     assert "не выдаёт идентификатор СБП" in text
     assert 'id="scan"' in text
+    assert 'id="print"' in text
+    assert 'id="size"' in text
+    assert "не является гарантией" in text
     assert 'property="og:image"' in text
     assert "og.png" in text
     landing = Client().get("/")

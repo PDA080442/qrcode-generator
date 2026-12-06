@@ -56,6 +56,68 @@
   padding: var(--space-3);
 }
 
+.stage-present {
+  width: 100%;
+  box-shadow: none;
+}
+
+.lab-status {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.reason-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.flyer-sheet {
+  background: #f4f1e8;
+  padding: var(--space-4);
+}
+
+.flyer-bleed {
+  border: 1px dashed var(--color-line);
+  background: #ffffff;
+}
+
+.phone-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.phone-card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  padding: var(--space-4);
+  min-width: 12rem;
+  background: var(--color-surface);
+}
+
+.wifi-card {
+  border: 8px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  padding: var(--space-4);
+  max-width: 24rem;
+}
+
+.wifi-call {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.camera-view {
+  width: min(100%, 24rem);
+  background: #000000;
+}
+
 .stage svg {
   display: block;
   width: min(100%, 28rem);
@@ -122,6 +184,12 @@
 }
 
 @media (min-width: 960px) {
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+    align-items: start;
+  }
+
   .editor-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 22rem;

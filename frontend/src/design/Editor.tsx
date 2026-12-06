@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { maskPhone } from "./masks";
-import { reviewStyle } from "../qr/checks";
-import { encodeMatrix, type EccName } from "../qr/matrix";
+import { assess, isPrintFormat, type LabReport } from "../qr/lab";
+import { encodeMatrix, type EccName, type QrMatrix } from "../qr/matrix";
 import {
   PRIVATE_KINDS,
   buildPayload,
   type PayloadFields,
 } from "../qr/payloads";
+import { provisional } from "../qr/provisional";
 import {
   defaultStyle,
   exportCore,
@@ -15,6 +16,15 @@ import {
   webpFromCanvas,
   type DrawStyle,
 } from "../qr/render";
+import {
+  CameraCheck,
+  FlyerPreview,
+  HelpLinks,
+  ScoreBlock,
+  VCardPreview,
+  WifiCard,
+  flatMarkup,
+} from "./lab-ui";
 import {
   Button,
   NoticeBanner,
@@ -88,10 +98,19 @@ export function EditorScreen() {
   const [transparent, setTransparent] = useState(false);
   const [logo, setLogo] = useState<Uint8Array | null>(null);
   const [logoScale, setLogoScale] = useState(0);
+  const [distance, setDistance] = useState(
+    String(provisional.defaultDistanceMm),
+  );
+  const [side, setSide] = useState(String(provisional.defaultPrintSideMm));
+  const [present, setPresent] = useState(false);
+  const [safe, setSafe] = useState(true);
+  const [showWifiPassword, setShowWifiPassword] = useState(false);
   const [markup, setMarkup] = useState("");
+  const [matrix, setMatrix] = useState<QrMatrix | null>(null);
+  const [report, setReport] = useState<LabReport | null>(null);
+  const [expected, setExpected] = useState("");
   const [version, setVersion] = useState<number | null>(null);
   const [fill, setFill] = useState<number | null>(null);
-  const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -117,29 +136,61 @@ export function EditorScreen() {
     if (kind === "wifi") {
       fields.hidden = hidden;
     }
+    if (kind === "vcard" && safe) {
+      return {
+        name: String(fields.name ?? ""),
+        phone: String(fields.phone ?? ""),
+        email: String(fields.email ?? ""),
+      };
+    }
     return fields;
   }
+
+  const printSpec = {
+    distanceMm: Number(distance) || provisional.defaultDistanceMm,
+    sideMm: Number(side) || provisional.defaultPrintSideMm,
+  };
+  const activeStyle: DrawStyle = present ? defaultStyle() : style;
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
         const text = await buildPayload(kind, payloadFields());
-        const matrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
+        const nextMatrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
+        const drawn = present ? defaultStyle() : style;
+        const nextReport = assess(nextMatrix, drawn, printSpec);
         if (cancelled) {
           return;
         }
-        setMarkup(svgMarkup(matrix, style, 512));
-        setVersion(matrix.version);
-        setFill(Math.round((matrix.usedBits / matrix.capacityBits) * 100));
-        setWarnings(reviewStyle(style));
+        setMatrix(nextMatrix);
+        setMarkup(svgMarkup(nextMatrix, drawn, nextReport.pixels));
+        setReport(nextReport);
+        setExpected(text);
+        setVersion(nextMatrix.version);
+        setFill(
+          Math.round((nextMatrix.usedBits / nextMatrix.capacityBits) * 100),
+        );
         setError("");
+        sessionStorage.setItem(
+          "qr_lab_report",
+          JSON.stringify({
+            score: nextReport.score,
+            reasons: nextReport.reasons,
+            printAllowed: nextReport.printAllowed,
+            recommendedSideMm: nextReport.recommendedSideMm,
+            moduleMm: nextReport.moduleMm,
+            pixelsCapped: nextReport.pixelsCapped,
+          }),
+        );
       } catch {
         if (!cancelled) {
           setMarkup("");
+          setMatrix(null);
+          setReport(null);
+          setExpected("");
           setVersion(null);
           setFill(null);
-          setWarnings([]);
         }
       }
     })();
@@ -162,6 +213,10 @@ export function EditorScreen() {
     transparent,
     logo,
     logoScale,
+    distance,
+    side,
+    present,
+    safe,
   ]);
 
   async function downloadLocal() {
@@ -169,15 +224,28 @@ export function EditorScreen() {
     setNotice("");
     try {
       const text = await buildPayload(kind, payloadFields());
-      const matrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
+      const nextMatrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
+      const nextReport = assess(nextMatrix, activeStyle, printSpec);
+      if (isPrintFormat(format) && !nextReport.printAllowed) {
+        setError(t("lab.printBlocked"));
+        return;
+      }
+      if (!nextReport.downloadAllowed) {
+        setError(t("lab.printBlocked"));
+        return;
+      }
+      const pixels = nextReport.pixels;
       if (format === "webp") {
-        saveBlob(await webpFromCanvas(matrix, style, 512), "code.webp");
+        saveBlob(
+          await webpFromCanvas(nextMatrix, activeStyle, pixels),
+          "code.webp",
+        );
         return;
       }
       if (format === "jpg" || format === "gif" || format === "zip") {
         const pack = await import("../qr/render-pack");
         saveBytes(
-          pack.exportPacked(matrix, style, format, 512),
+          pack.exportPacked(nextMatrix, activeStyle, format, pixels),
           `code.${format}`,
           MIME[format],
         );
@@ -188,7 +256,7 @@ export function EditorScreen() {
           ? format
           : "png";
       saveBytes(
-        exportCore(matrix, style, core, 512),
+        exportCore(nextMatrix, activeStyle, core, pixels),
         `code.${core}`,
         MIME[core],
       );
@@ -199,6 +267,10 @@ export function EditorScreen() {
 
   async function downloadServer() {
     setError("");
+    if (report && isPrintFormat(format) && !report.printAllowed) {
+      setError(t("lab.printBlocked"));
+      return;
+    }
     const response = await fetch("/api/v1/render", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -207,16 +279,27 @@ export function EditorScreen() {
         fields: payloadFields(),
         ecc,
         format,
-        pixels: 512,
-        style: {
-          foreground,
-          background,
-          gradientTo: gradient || null,
-          module: moduleShape,
-          eye: eyeShape,
-          frameText: frame.slice(0, 80),
-          transparent,
-        },
+        pixels: report?.pixels ?? 512,
+        print: printSpec,
+        style: present
+          ? {
+              foreground: "#000000",
+              background: "#ffffff",
+              gradientTo: null,
+              module: "square",
+              eye: "square",
+              frameText: "",
+              transparent: false,
+            }
+          : {
+              foreground,
+              background,
+              gradientTo: gradient || null,
+              module: moduleShape,
+              eye: eyeShape,
+              frameText: frame.slice(0, 80),
+              transparent,
+            },
       }),
     });
     if (!response.ok) {
@@ -273,12 +356,20 @@ export function EditorScreen() {
             { value: "payment", label: t("editor.kindPayment") },
           ]}
         />
+        {kind === "vcard" ? (
+          <SwitchField
+            label={t("lab.safeFields")}
+            checked={safe}
+            onChange={setSafe}
+          />
+        ) : null}
         <KindFields
           kind={kind}
           values={values}
           hidden={hidden}
           onHidden={setHidden}
           onChange={setField}
+          safe={safe}
         />
         {kind === "mark" ? <p>{t("editor.disclaimerMark")}</p> : null}
         {kind === "payment" ? <p>{t("editor.disclaimerPayment")}</p> : null}
@@ -408,21 +499,28 @@ export function EditorScreen() {
         <p className="stamp">
           {privateKind ? t("editor.privateMode") : t("editor.serverMode")}
         </p>
-        {warnings.includes("contrast") ? (
-          <Warning title={t("warn.scanTitle")}>
-            {t("editor.warningContrast")}
-          </Warning>
-        ) : null}
-        {warnings.includes("gradient") ? (
-          <Warning title={t("warn.scanTitle")}>
-            {t("editor.warningGradient")}
-          </Warning>
-        ) : null}
-        {warnings.includes("logo") ? (
-          <Warning title={t("warn.scanTitle")}>
-            {t("editor.warningLogo")}
-          </Warning>
-        ) : null}
+        <TextField
+          id="distance"
+          label={t("lab.distance")}
+          value={distance}
+          inputMode="numeric"
+          onChange={setDistance}
+        />
+        <TextField
+          id="side"
+          label={t("lab.side")}
+          value={side}
+          inputMode="numeric"
+          onChange={setSide}
+        />
+        <SwitchField
+          label={t("lab.present")}
+          hint={t("lab.presentHint")}
+          checked={present}
+          onChange={setPresent}
+        />
+        <ScoreBlock report={report} compact />
+        <p>{t("lab.notGuarantee")}</p>
         <SelectField
           id="format"
           label={t("editor.format")}
@@ -451,16 +549,55 @@ export function EditorScreen() {
             {t("editor.serverDownload")}
           </Button>
         )}
-        {error ? <p role="alert">{error}</p> : null}
+        {error ? (
+          <div role="alert">
+            <Warning title={t("warn.scanTitle")}>{error}</Warning>
+          </div>
+        ) : null}
         {notice ? <p role="status">{notice}</p> : null}
       </div>
-      <figure className="stage" aria-label={t("editor.stageCaption")}>
-        {markup ? (
-          <div dangerouslySetInnerHTML={{ __html: markup }} />
-        ) : (
-          <div className="stage-sheet" />
-        )}
-      </figure>
+      <div className="editor-side stack">
+        <figure
+          className={present ? "stage stage-present" : "stage"}
+          aria-label={t("editor.stageCaption")}
+        >
+          {markup ? (
+            <div dangerouslySetInnerHTML={{ __html: markup }} />
+          ) : (
+            <div className="stage-sheet" />
+          )}
+        </figure>
+        {report ? (
+          <p className="stamp">
+            {t("lab.recommended")}: {report.recommendedSideMm}.{" "}
+            {t("lab.module")}: {report.moduleMm}
+          </p>
+        ) : null}
+        <FlyerPreview markup={markup} />
+        <HelpLinks />
+        {kind === "vcard" ? (
+          <VCardPreview
+            name={values.name ?? ""}
+            phone={values.phone ?? ""}
+            email={values.email ?? ""}
+            heavy={Boolean(
+              report?.reasons.some(
+                (code) => code === "version" || code === "fill",
+              ),
+            )}
+          />
+        ) : null}
+        {kind === "wifi" ? (
+          <WifiCard
+            markup={flatMarkup(matrix)}
+            ssid={values.ssid ?? ""}
+            password={values.password ?? ""}
+            showPassword={showWifiPassword}
+            onShowPassword={setShowWifiPassword}
+          />
+        ) : null}
+        {expected ? <CameraCheck expected={expected} /> : null}
+      </div>
     </div>
   );
 }
@@ -471,12 +608,14 @@ function KindFields({
   hidden,
   onHidden,
   onChange,
+  safe,
 }: {
   kind: Kind;
   values: Record<string, string>;
   hidden: boolean;
   onHidden: (value: boolean) => void;
   onChange: (key: string, value: string) => void;
+  safe: boolean;
 }) {
   const { t } = useI18n();
   const text = (
@@ -510,7 +649,13 @@ function KindFields({
     return (
       <>
         {text("f-ssid", "ssid", t("editor.fieldSsid"))}
-        {text("f-pass", "password", t("editor.fieldPassword"))}
+        <TextField
+          id="f-pass"
+          label={t("editor.fieldPassword")}
+          value={values.password ?? ""}
+          type="password"
+          onChange={(value) => onChange("password", value)}
+        />
         <SelectField
           id="f-sec"
           label={t("editor.fieldSecurity")}
@@ -534,13 +679,13 @@ function KindFields({
     return (
       <>
         {text("f-name", "name", t("editor.fieldName"))}
-        {text("f-org", "org", t("editor.fieldOrg"))}
-        {text("f-title", "title", t("editor.fieldTitle"))}
         {text("f-phone", "phone", t("field.phone"), "tel")}
         {text("f-email", "email", t("editor.fieldEmail"))}
-        {text("f-site", "site", t("editor.fieldSite"))}
-        {text("f-address", "address", t("editor.fieldAddress"))}
-        {text("f-note", "note", t("editor.fieldNote"))}
+        {safe ? null : text("f-org", "org", t("editor.fieldOrg"))}
+        {safe ? null : text("f-title", "title", t("editor.fieldTitle"))}
+        {safe ? null : text("f-site", "site", t("editor.fieldSite"))}
+        {safe ? null : text("f-address", "address", t("editor.fieldAddress"))}
+        {safe ? null : text("f-note", "note", t("editor.fieldNote"))}
       </>
     );
   }

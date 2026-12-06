@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw
 
 from apps.codes.checks import review
+from apps.codes.lab import PRINT_FORMATS, assess, print_view
 from apps.codes.matrix import encode_matrix
 from apps.codes.payloads import build_payload, is_hex_color
 
@@ -369,7 +370,12 @@ def render_request(spec: dict) -> tuple[bytes, str]:
     style = _style(spec.get("style") or {})
     text = build_payload(kind, fields)
     matrix = encode_matrix(text, spec.get("ecc"), logo=bool(style["logoPng"]))
-    pixels = int(spec.get("pixels") or 512)
+    report = assess(matrix, style, print_view(spec.get("print")))
+    if fmt in PRINT_FORMATS and not report["printAllowed"]:
+        raise ValueError("print")
+    if not report["downloadAllowed"]:
+        raise ValueError("lab")
+    pixels = int(spec.get("pixels") or report["pixels"])
     if not 128 <= pixels <= 2048:
         raise ValueError("pixels")
     return render_matrix(matrix, style, fmt, pixels), FORMATS[fmt]

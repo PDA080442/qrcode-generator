@@ -78,6 +78,14 @@ export const en = {
     honestTitle: "What this service does not do",
     honestBody:
       "The service does not issue an SBP identifier and does not dress marks up to look like Chestny ZNAK, the tax service, or Gosuslugi.",
+    printTitle: "Print",
+    printBody:
+      "Leave a quiet zone and a bleed around the mark. A vector file is the better print file: SVG, PDF, or EPS. The file stays in screen colours; the print shop converts it to ink.",
+    sizeTitle: "Size",
+    sizeBody:
+      "A starting guide for a card or a flyer is a side of at least 2 cm. Beyond that the size grows with the reading distance. This is not a measurement from our cameras and it is not a guarantee.",
+    disclaimer:
+      "The score is not a guarantee that a camera will scan the code.",
   },
   field: {
     name: "Sheet name",
@@ -232,20 +240,75 @@ export const en = {
     simple: "A simple action comes first. The drawing opens on request.",
     quiet: "Quiet zone",
     quietBody:
-      "The margin around the mark. The width in millimetres arrives with the calculation.",
+      "The margin around the mark is at least four modules. Millimetres depend on the print size.",
     data: "Data",
     dataBody:
       "What will go into the code. At this stage the field only shows a mask.",
     check: "Check",
     checkBody:
-      "The laboratory will compare the same flat mark, without substituting the scene picture.",
+      "The laboratory scores the same matrix and lists the reasons. This is not a scan guarantee.",
     print: "Print",
     printBody:
       "The file gets a dark mark on a light field. Scene effects do not enter the file.",
   },
   lab: {
     title: "Laboratory",
-    note: "Tolerance table. Numeric limits are not approved, so the cells are empty.",
+    note: "The number and the reasons come from one formula. The thresholds are provisional and are not a guarantee.",
+    score: "Score",
+    ok: "within the guide",
+    warn: "warning",
+    notGuarantee:
+      "The score is not a guarantee that a camera will scan the code.",
+    reasonInversion:
+      "Light modules on a dark field. That mark is not sent to print.",
+    reasonContrast:
+      "Contrast is under the provisional threshold. Print stays closed until the contrast is higher.",
+    reasonGradient:
+      "The gradient edge is close to the background. Print stays closed.",
+    reasonLogo:
+      "The logo covers more than the provisional guide. This is a warning.",
+    reasonModule:
+      "The print side is under the calculated minimum for this distance.",
+    reasonQuiet: "The quiet zone is under four modules.",
+    reasonVersion: "The QR version is high. Long data is harder to read.",
+    reasonFill: "The data uses a large share of the capacity.",
+    reasonEcc: "The lowest error correction is selected.",
+    distance: "Reading distance, mm",
+    side: "Print side, mm",
+    recommended: "Calculated minimum, mm",
+    module: "Module, mm",
+    bleed: "Bleed",
+    vector: "A vector file is preferable for print: SVG, PDF, or EPS.",
+    cmyk: "The file stays in screen colours. A print shop converts it to ink.",
+    flyer:
+      "This is how the mark can sit on a flyer. It is a layout, not a press sheet.",
+    present: "Show the code for scanning",
+    presentHint: "A flat dark mark on a light field, without effects.",
+    printBlocked:
+      "Print of an inversion or of weak contrast stays closed until the check passes.",
+    pixelsCapped: "The file size is limited by the technical pixel ceiling.",
+    safeFields: "Safe field set",
+    vcardApprox: "Approximate. This is how the fields may look on a phone.",
+    vcardHeavy: "The card is long: the QR version grows. Shorten the fields.",
+    wifiOpen: "Open the camera",
+    wifiShow: "Show the password on the card",
+    camera: "Check with the camera",
+    cameraStop: "Stop the camera",
+    cameraMatch: "The camera read the same string.",
+    cameraMiss: "The camera read a different string.",
+    cameraWait: "Frames stay in the browser. Point the camera at the mark.",
+    cameraDenied:
+      "The camera is unavailable. The frame stayed in the browser and was not sent.",
+    ios: "iOS",
+    android: "Android",
+    reference: "Formula references",
+    caseGood: "Ordinary mark",
+    caseContrast: "Low contrast",
+    caseLogo: "Large logo",
+    caseModule: "Small module",
+    helpScan: "Why it may not scan",
+    helpPrint: "How to print",
+    helpSize: "How to choose a size",
     check: "Check",
     result: "Now",
     limit: "Tolerance",
