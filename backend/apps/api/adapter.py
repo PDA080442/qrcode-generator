@@ -55,7 +55,8 @@ def on_validation(request, exc: ValidationError):
 @api.exception_handler(HttpError)
 def on_http_error(request, exc: HttpError):
     status = int(exc.status_code)
-    return error_response(request, status if status in {400, 404, 422, 429} else 400)
+    known = {400, 401, 403, 404, 422, 429}
+    return error_response(request, status if status in known else 400)
 
 
 @api.exception_handler(Http404)
@@ -118,3 +119,14 @@ def render_code(request, body: RenderIn):
         return error_response(request, 500)
     data, content_type = found
     return HttpResponse(data, content_type=content_type)
+
+
+def _mount() -> None:
+    from apps.api.auth_api import register as register_auth
+    from apps.api.cabinet_api import register as register_cabinet
+
+    register_auth(api)
+    register_cabinet(api)
+
+
+_mount()

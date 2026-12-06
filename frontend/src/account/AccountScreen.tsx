@@ -1,0 +1,416 @@
+import { useEffect, useState } from "react";
+
+import {
+  Button,
+  SelectField,
+  StatusBlock,
+  SwitchField,
+  TextField,
+  Warning,
+} from "../design/ui";
+import { useI18n } from "../i18n/I18nProvider";
+import { api, loadSession, type Session } from "./api";
+
+type Folder = { id: number; name: string };
+type CodeRow = {
+  id: string;
+  title: string;
+  kind: string;
+  status: string;
+  role: string;
+};
+
+const CLOSED: Session = { authenticated: false, publicSignup: false };
+
+export function AccountScreen() {
+  const { t } = useI18n();
+  const [session, setSession] = useState<Session>(CLOSED);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [resetToken, setResetToken] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [codes, setCodes] = useState<CodeRow[]>([]);
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [folder, setFolder] = useState("");
+  const [folderName, setFolderName] = useState("");
+  const [tagName, setTagName] = useState("");
+  const [templateName, setTemplateName] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [color, setColor] = useState("#111827");
+  const [acknowledge, setAcknowledge] = useState(false);
+
+  async function reload(nextQuery = query, nextFolder = folder) {
+    const params = new URLSearchParams();
+    if (nextQuery) params.set("q", nextQuery);
+    if (nextFolder) params.set("folder", nextFolder);
+    const [rows, dirs] = await Promise.all([
+      api(`/api/v1/codes?${params.toString()}`),
+      api("/api/v1/folders"),
+    ]);
+    if (rows.ok) setCodes((await rows.json()) as CodeRow[]);
+    if (dirs.ok) setFolders((await dirs.json()) as Folder[]);
+  }
+
+  useEffect(() => {
+    let live = true;
+    void loadSession()
+      .then(async (next) => {
+        if (!live) return;
+        setSession(next);
+        if (next.authenticated) await reload();
+      })
+      .catch(() => {
+        if (live) setSession(CLOSED);
+      });
+    return () => {
+      live = false;
+    };
+    // The first paint is the closed sign-in form. The session check follows it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function signIn() {
+    setError("");
+    await loadSession();
+    const response = await api("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    const next = await loadSession();
+    setSession(next);
+    setPassword("");
+    await reload();
+  }
+
+  async function requestReset() {
+    setError("");
+    await loadSession();
+    await api("/api/v1/auth/password-reset", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+    setNotice(t("account.reset"));
+  }
+
+  async function applyReset() {
+    setError("");
+    await loadSession();
+    const response = await api("/api/v1/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({ token: resetToken, password }),
+    });
+    setNotice(response.ok ? t("account.applyReset") : "");
+    setError(response.ok ? "" : t("warn.generic"));
+  }
+
+  async function leave(revoke: boolean) {
+    const response = await api(
+      revoke ? "/api/v1/auth/revoke" : "/api/v1/auth/logout",
+      { method: "POST", body: "{}" },
+    );
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setError("");
+    setNotice("");
+    setSession(CLOSED);
+    setCodes([]);
+  }
+
+  async function send(path: string, body: unknown, method = "POST") {
+    const response = await api(path, {
+      method,
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setError("");
+    await reload();
+  }
+
+  async function uploadFile(file: File) {
+    const body = new FormData();
+    body.append("file", file);
+    const response = await api("/api/v1/assets", { method: "POST", body });
+    setNotice(response.ok ? t("account.uploaded") : "");
+    setError(response.ok ? "" : t("warn.generic"));
+  }
+
+  if (!session.authenticated) {
+    return (
+      <section className="stack" aria-labelledby="account-title">
+        <h1 id="account-title">{t("account.login")}</h1>
+        <p>{t("account.signupClosed")}</p>
+        <form
+          className="stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void signIn();
+          }}
+        >
+          <TextField
+            id="account-email"
+            label={t("account.email")}
+            value={email}
+            onChange={setEmail}
+          />
+          <TextField
+            id="account-password"
+            label={t("account.password")}
+            type="password"
+            value={password}
+            onChange={setPassword}
+          />
+          <Button variant="primary" type="submit">
+            {t("account.submit")}
+          </Button>
+        </form>
+        <TextField
+          id="reset-token"
+          label={t("account.resetToken")}
+          value={resetToken}
+          onChange={setResetToken}
+        />
+        <div className="row">
+          <Button onClick={() => void requestReset()}>
+            {t("account.reset")}
+          </Button>
+          <Button onClick={() => void applyReset()}>
+            {t("account.applyReset")}
+          </Button>
+        </div>
+        {error ? (
+          <div role="alert">
+            <Warning title={t("warn.scanTitle")}>{error}</Warning>
+          </div>
+        ) : null}
+        {notice ? <p role="status">{notice}</p> : null}
+      </section>
+    );
+  }
+
+  return (
+    <section className="stack" aria-labelledby="account-title">
+      <h1 id="account-title">{t("account.title")}</h1>
+      <p>{session.email}</p>
+      <div className="row">
+        <Button onClick={() => void leave(false)}>{t("account.logout")}</Button>
+        <Button onClick={() => void leave(true)}>{t("account.revoke")}</Button>
+      </div>
+      <div className="row">
+        <TextField
+          id="code-search"
+          label={t("account.search")}
+          value={query}
+          onChange={setQuery}
+        />
+        <Button onClick={() => void reload()}>{t("account.find")}</Button>
+      </div>
+      <SelectField
+        id="code-folder"
+        label={t("account.folder")}
+        value={folder}
+        onChange={setFolder}
+        options={[
+          { value: "", label: t("account.folderAll") },
+          ...folders.map((item) => ({
+            value: String(item.id),
+            label: item.name,
+          })),
+        ]}
+      />
+      <div className="row">
+        <TextField
+          id="folder-name"
+          label={t("account.folderName")}
+          value={folderName}
+          onChange={setFolderName}
+        />
+        <Button
+          onClick={() =>
+            void send("/api/v1/folders", { name: folderName }).then(() =>
+              setFolderName(""),
+            )
+          }
+        >
+          {t("account.createFolder")}
+        </Button>
+      </div>
+      {codes.length === 0 ? (
+        <StatusBlock kind="empty" title={t("account.empty")} />
+      ) : (
+        <table>
+          <caption>{t("account.title")}</caption>
+          <thead>
+            <tr>
+              <th>{t("account.open")}</th>
+              <th>{t("account.kind")}</th>
+              <th>{t("account.status")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {codes.map((code) => (
+              <tr key={code.id}>
+                <td>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={picked.includes(code.id)}
+                      onChange={() =>
+                        setPicked((current) =>
+                          current.includes(code.id)
+                            ? current.filter((id) => id !== code.id)
+                            : [...current, code.id],
+                        )
+                      }
+                    />{" "}
+                    {code.title}
+                  </label>
+                </td>
+                <td>{code.kind}</td>
+                <td>
+                  {code.status === "archived"
+                    ? t("account.archived")
+                    : t("account.active")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className="row">
+        <Button
+          onClick={() => {
+            const id = picked[0];
+            if (id) void send(`/api/v1/codes/${id}/clone`, {});
+          }}
+        >
+          {t("account.clone")}
+        </Button>
+        <Button
+          onClick={() =>
+            void send("/api/v1/cabinet/bulk", {
+              ids: picked,
+              action: "archive",
+            })
+          }
+        >
+          {t("account.archive")}
+        </Button>
+        <Button
+          onClick={() =>
+            void send("/api/v1/cabinet/bulk", { ids: picked, action: "delete" })
+          }
+        >
+          {t("account.remove")}
+        </Button>
+      </div>
+      <div className="row">
+        <TextField
+          id="tag-name"
+          label={t("account.tag")}
+          value={tagName}
+          onChange={setTagName}
+        />
+        <Button
+          onClick={() =>
+            void send("/api/v1/cabinet/bulk", {
+              ids: picked,
+              action: "tag",
+              tag: tagName,
+            })
+          }
+        >
+          {t("account.addTag")}
+        </Button>
+      </div>
+      <TextField
+        id="design-color"
+        label={t("account.color")}
+        value={color}
+        onChange={setColor}
+      />
+      <div className="row">
+        <Button
+          onClick={() => {
+            const id = picked[0];
+            if (id)
+              void send(
+                `/api/v1/codes/${id}`,
+                { style: { foreground: color } },
+                "PATCH",
+              );
+          }}
+        >
+          {t("account.saveDesign")}
+        </Button>
+        <TextField
+          id="template-name"
+          label={t("account.template")}
+          value={templateName}
+          onChange={setTemplateName}
+        />
+        <Button
+          onClick={() =>
+            void send("/api/v1/templates", {
+              name: templateName,
+              style: { foreground: color },
+            })
+          }
+        >
+          {t("account.saveTemplate")}
+        </Button>
+      </div>
+      <label className="field" htmlFor="asset-file">
+        <span>{t("account.upload")}</span>
+        <input
+          id="asset-file"
+          type="file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void uploadFile(file);
+          }}
+        />
+      </label>
+      <Warning title={t("account.deleteTitle")}>
+        {t("account.deleteBody")}
+      </Warning>
+      <SwitchField
+        label={t("account.acknowledge")}
+        checked={acknowledge}
+        onChange={setAcknowledge}
+      />
+      <Button onClick={() => void removeAccount()}>
+        {t("account.deleteConfirm")}
+      </Button>
+      {error ? (
+        <div role="alert">
+          <Warning title={t("warn.scanTitle")}>{error}</Warning>
+        </div>
+      ) : null}
+      {notice ? <p role="status">{notice}</p> : null}
+    </section>
+  );
+
+  async function removeAccount() {
+    const response = await api("/api/v1/account/deletion", {
+      method: "POST",
+      body: JSON.stringify({ password, acknowledge }),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setSession(CLOSED);
+    setCodes([]);
+  }
+}

@@ -25,7 +25,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    image: qr-backend:${APP_VERSION:-0.4.0}
+    image: qr-backend:${APP_VERSION:-0.5.0}
     env_file:
       - path: ../.env
         required: false
@@ -41,7 +41,18 @@ services:
       POSTGRES_PORT: "5432"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       PROJECT_CONTACT_EMAIL: ${PROJECT_CONTACT_EMAIL:-}
-      APP_VERSION: ${APP_VERSION:-0.4.0}
+      APP_VERSION: ${APP_VERSION:-0.5.0}
+      PUBLIC_SIGNUP: "false"
+      SESSION_MODE: ${SESSION_MODE:-cookie}
+      DJANGO_ADMIN_PATH: ${DJANGO_ADMIN_PATH:-staff-console}
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-console}
+      MAIL_FROM: ${MAIL_FROM:-}
+      AUTH_ATTEMPT_LIMIT: ${AUTH_ATTEMPT_LIMIT:-5}
+      AUTH_ATTEMPT_WINDOW: ${AUTH_ATTEMPT_WINDOW:-900}
+      AUTH_MIN_PASSWORD_LENGTH: ${AUTH_MIN_PASSWORD_LENGTH:-12}
+      ASSET_MAX_BYTES: ${ASSET_MAX_BYTES:-2097152}
+      INSPECT_BACKEND: ${INSPECT_BACKEND:-builtin}
       BUILD_NUMBER: ${BUILD_NUMBER:-0}
       TRUST_PROXY: "true"
       ENABLE_HSTS: ${ENABLE_HSTS:-false}
@@ -94,7 +105,7 @@ services:
   nginx:
     build:
       context: ./nginx
-    image: qr-nginx:${APP_VERSION:-0.4.0}
+    image: qr-nginx:${APP_VERSION:-0.5.0}
     environment:
       TLS_MODE: ${TLS_MODE:-off}
       WWW_REDIRECT: ${WWW_REDIRECT:-false}
@@ -121,7 +132,7 @@ services:
     restart: unless-stopped
 
   celery:
-    image: qr-backend:${APP_VERSION:-0.4.0}
+    image: qr-backend:${APP_VERSION:-0.5.0}
     profiles: ["queue"]
     entrypoint: ["celery", "-A", "infrastructure.celery_app:app", "worker", "--loglevel=INFO"]
     env_file:

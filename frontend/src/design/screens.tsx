@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import { useI18n } from "../i18n/I18nProvider";
 import { encodeMatrix } from "../qr/matrix";
 import type { LabReport } from "../qr/lab";
@@ -85,34 +86,7 @@ export function LabScreen() {
   );
 }
 
-export function AccountScreen() {
-  const { t } = useI18n();
-  const [sample, setSample] = useState(false);
-  return (
-    <div className="stack">
-      <h1>{t("account.title")}</h1>
-      <PrivacyMark label={t("privacy.mark")} />
-      {sample ? (
-        <>
-          <p className="hint">{t("table.sampleNote")}</p>
-          <DataTable
-            caption={t("account.title")}
-            columns={[t("field.name"), t("table.version"), t("table.status")]}
-            rows={[
-              [t("table.rowName"), t("table.rowVersion"), t("table.rowStatus")],
-            ]}
-            empty={t("account.empty")}
-          />
-        </>
-      ) : (
-        <StatusBlock kind="empty" title={t("account.empty")} />
-      )}
-      <Button onClick={() => setSample((value) => !value)}>
-        {t("table.sampleNote")}
-      </Button>
-    </div>
-  );
-}
+export { AccountScreen } from "../account/AccountScreen";
 
 export function BuilderScreen() {
   const { t } = useI18n();

@@ -57,6 +57,7 @@ def robots(request):
             "Disallow: /metrics",
             "Disallow: /healthz",
             "Disallow: /admin/",
+            f"Disallow: /{settings.DJANGO_ADMIN_PATH}/",
             "",
             f"Sitemap: {base}/sitemap.xml",
             "",

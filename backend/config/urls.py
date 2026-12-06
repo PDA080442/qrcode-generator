@@ -3,6 +3,8 @@
 Public paths are listed in docs/public-urls.md. The redirect contract is not frozen.
 """
 
+from django.conf import settings
+from django.contrib import admin
 from django.urls import path
 
 from apps.api.adapter import api
@@ -14,6 +16,7 @@ handler404 = "apps.pages.views.not_found"
 handler500 = "apps.pages.views.server_error"
 
 urlpatterns = [
+    path(f"{settings.DJANGO_ADMIN_PATH}/", admin.site.urls),
     path("healthz", healthz, name="healthz"),
     path("metrics", pages.metrics, name="metrics"),
     path("robots.txt", pages.robots, name="robots"),

@@ -79,6 +79,7 @@ PROJECT_CONTACT_EMAIL = os.environ.get("PROJECT_CONTACT_EMAIL", "").strip()
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -100,6 +101,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "infrastructure.middleware.RequestIdMiddleware",
+    "infrastructure.admin_gate.AdminGateMiddleware",
     "infrastructure.middleware.LocalePreferenceMiddleware",
     "infrastructure.middleware.SecurityHeadersMiddleware",
     "infrastructure.middleware.RateLimitMiddleware",
@@ -125,6 +127,8 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "apps.pages.context.pages",
             ],
         },
@@ -145,11 +149,41 @@ DATABASES = {
     }
 }
 
+AUTH_USER_MODEL = "accounts.User"
+PUBLIC_SIGNUP = _flag("PUBLIC_SIGNUP", "false")
+SESSION_MODE = os.environ.get("SESSION_MODE", "cookie").strip().lower()
+if SESSION_MODE not in {"cookie", "jwt"}:
+    raise ImproperlyConfigured("SESSION_MODE must be cookie or jwt")
+AUTH_ATTEMPT_LIMIT = int(os.environ.get("AUTH_ATTEMPT_LIMIT", "5"))
+AUTH_ATTEMPT_WINDOW = int(os.environ.get("AUTH_ATTEMPT_WINDOW", "900"))
+AUTH_MIN_PASSWORD_LENGTH = int(os.environ.get("AUTH_MIN_PASSWORD_LENGTH", "12"))
+if AUTH_MIN_PASSWORD_LENGTH < 8:
+    raise ImproperlyConfigured("AUTH_MIN_PASSWORD_LENGTH must be at least 8")
+AUTH_ACCESS_SECONDS = int(os.environ.get("AUTH_ACCESS_SECONDS", "900"))
+AUTH_REFRESH_SECONDS = int(os.environ.get("AUTH_REFRESH_SECONDS", "1209600"))
+ASSET_MAX_BYTES = int(os.environ.get("ASSET_MAX_BYTES", "2097152"))
+INSPECT_BACKEND = os.environ.get("INSPECT_BACKEND", "builtin").strip().lower()
+MAIL_PROVIDER = os.environ.get("MAIL_PROVIDER", "console").strip().lower()
+DJANGO_ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH", "staff-console").strip().strip("/")
+if DJANGO_ADMIN_PATH in {"", "admin"}:
+    raise ImproperlyConfigured("DJANGO_ADMIN_PATH must not be admin")
+ADMIN_ALLOWED_IPS = _csv("ADMIN_ALLOWED_IPS")
+SESSION_COOKIE_NAME = "qr_session"
+CSRF_COOKIE_HTTPONLY = False
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": AUTH_MIN_PASSWORD_LENGTH},
+    },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
 ]
 
 LANGUAGE_CODE = "ru"
@@ -222,6 +256,21 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 RATELIMIT_BACKEND = os.environ.get("RATELIMIT_BACKEND", "memory").strip().lower()
 RATELIMIT_RULES = os.environ.get("RATELIMIT_RULES", "{}").strip() or "{}"
 REDIS_URL = os.environ.get("REDIS_URL", "").strip()
+
+if MAIL_PROVIDER == "console":
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+elif MAIL_PROVIDER == "locmem":
+    EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+elif MAIL_PROVIDER == "smtp":
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = _required("EMAIL_HOST")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
+    EMAIL_USE_TLS = _flag("EMAIL_USE_TLS", "true")
+else:
+    raise ImproperlyConfigured("MAIL_PROVIDER must be console, locmem, or smtp")
+DEFAULT_FROM_EMAIL = os.environ.get("MAIL_FROM", "").strip() or "noreply@localhost"
 
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist")))
 

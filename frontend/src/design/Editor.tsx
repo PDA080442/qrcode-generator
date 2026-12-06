@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+
+import { api, loadSession } from "../account/api";
 import { useI18n } from "../i18n/I18nProvider";
 import { maskPhone } from "./masks";
 import { assess, isPrintFormat, type LabReport } from "../qr/lab";
@@ -218,6 +220,44 @@ export function EditorScreen() {
     present,
     safe,
   ]);
+
+  async function saveCloud() {
+    setError("");
+    setNotice("");
+    try {
+      const session = await loadSession();
+      if (!session.authenticated) {
+        setNotice(t("account.needLogin"));
+        return;
+      }
+      const text = await buildPayload(kind, payloadFields());
+      const response = await api("/api/v1/codes", {
+        method: "POST",
+        body: JSON.stringify({
+          title: (values.url || values.name || kind).slice(0, 120),
+          kind,
+          payload: text,
+          ecc: logo ? "H" : ecc,
+          style: {
+            foreground,
+            background,
+            gradientTo: gradient || null,
+            module: moduleShape,
+            eye: eyeShape,
+            frameText: frame.slice(0, 80),
+            transparent,
+          },
+        }),
+      });
+      if (!response.ok) {
+        setError(t("editor.error"));
+        return;
+      }
+      setNotice(t("account.saved"));
+    } catch {
+      setError(t("editor.error"));
+    }
+  }
 
   async function downloadLocal() {
     setError("");
@@ -543,6 +583,11 @@ export function EditorScreen() {
         <Button variant="primary" block onClick={() => void downloadLocal()}>
           {t("editor.download")}
         </Button>
+        {privateKind ? null : (
+          <Button onClick={() => void saveCloud()}>
+            {t("account.saveCloud")}
+          </Button>
+        )}
         <Button onClick={() => void copyEmbed()}>{t("editor.embed")}</Button>
         {privateKind ? null : (
           <Button onClick={() => void downloadServer()}>

@@ -45,6 +45,7 @@ def test_robots_and_sitemap_skip_the_app():
     assert robots.status_code == 200
     body = robots.content.decode()
     assert "Disallow: /app/" in body
+    assert "Disallow: /staff-console/" in body
     assert "Disallow: /r/" in body
     assert "Sitemap: http://testserver/sitemap.xml" in body
     sitemap = client.get("/sitemap.xml").content.decode()
