@@ -18,6 +18,7 @@ type CodeRow = {
   kind: string;
   status: string;
   role: string;
+  mode?: string;
 };
 
 const CLOSED: Session = { authenticated: false, publicSignup: false };
@@ -40,6 +41,10 @@ export function AccountScreen() {
   const [picked, setPicked] = useState<string[]>([]);
   const [color, setColor] = useState("#111827");
   const [acknowledge, setAcknowledge] = useState(false);
+  const [destination, setDestination] = useState("");
+  const [scanner, setScanner] = useState("");
+  const [shortSlug, setShortSlug] = useState("");
+  const [shortUrl, setShortUrl] = useState("");
 
   async function reload(nextQuery = query, nextFolder = folder) {
     const params = new URLSearchParams();
@@ -254,6 +259,7 @@ export function AccountScreen() {
             <tr>
               <th>{t("account.open")}</th>
               <th>{t("account.kind")}</th>
+              <th>{t("mode.label")}</th>
               <th>{t("account.status")}</th>
             </tr>
           </thead>
@@ -277,6 +283,11 @@ export function AccountScreen() {
                   </label>
                 </td>
                 <td>{code.kind}</td>
+                <td>
+                  {code.mode === "dynamic"
+                    ? t("mode.dynamic")
+                    : t("mode.static")}
+                </td>
                 <td>
                   {code.status === "archived"
                     ? t("account.archived")
@@ -339,6 +350,45 @@ export function AccountScreen() {
         value={color}
         onChange={setColor}
       />
+      <TextField
+        id="destination-url"
+        label={t("account.destination")}
+        value={destination}
+        onChange={setDestination}
+      />
+      <div className="row">
+        <Button onClick={() => void changeDestination()}>
+          {t("account.changeDestination")}
+        </Button>
+        <Button onClick={() => void setLinkStatus("disabled")}>
+          {t("account.disable")}
+        </Button>
+        <Button onClick={() => void setLinkStatus("active")}>
+          {t("account.enable")}
+        </Button>
+      </div>
+      {scanner ? (
+        <p>
+          {t("account.scannerSees")} {scanner}
+        </p>
+      ) : null}
+      <div className="row">
+        <TextField
+          id="short-slug"
+          label={t("account.shortSlug")}
+          value={shortSlug}
+          onChange={setShortSlug}
+        />
+        <TextField
+          id="short-url"
+          label={t("account.shortUrl")}
+          value={shortUrl}
+          onChange={setShortUrl}
+        />
+        <Button onClick={() => void createShort()}>
+          {t("account.createShort")}
+        </Button>
+      </div>
       <div className="row">
         <Button
           onClick={() => {
@@ -400,6 +450,44 @@ export function AccountScreen() {
       {notice ? <p role="status">{notice}</p> : null}
     </section>
   );
+
+  async function changeDestination() {
+    const id = picked[0];
+    if (!id) return;
+    const response = await api(`/api/v1/codes/${id}/destination`, {
+      method: "POST",
+      body: JSON.stringify({ url: destination }),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    const preview = await api(`/api/v1/codes/${id}/scan-preview`);
+    const body = preview.ok ? ((await preview.json()) as { url?: string }) : {};
+    setScanner(body.url ?? "");
+    setError("");
+    setNotice(t("account.destinationSaved"));
+  }
+
+  async function setLinkStatus(status: string) {
+    const id = picked[0];
+    if (!id) return;
+    await send(`/api/v1/codes/${id}/destination`, { status });
+  }
+
+  async function createShort() {
+    const response = await api("/api/v1/links", {
+      method: "POST",
+      body: JSON.stringify({ slug: shortSlug, url: shortUrl }),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setError("");
+    setNotice(t("account.shortSaved"));
+    setShortSlug("");
+  }
 
   async function removeAccount() {
     const response = await api("/api/v1/account/deletion", {

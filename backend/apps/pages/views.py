@@ -24,6 +24,11 @@ def public_base(request) -> str:
 
 
 def landing(request):
+    from apps.redirect.views import hosted_page
+
+    hosted = hosted_page(request)
+    if hosted is not None:
+        return hosted
     return render(request, "landing.html")
 
 
@@ -54,6 +59,10 @@ def robots(request):
             "Disallow: /app/",
             "Disallow: /api/",
             "Disallow: /r/",
+            "Disallow: /s/",
+            "Disallow: /p/",
+            "Disallow: /e/",
+            "Disallow: /status/",
             "Disallow: /metrics",
             "Disallow: /healthz",
             "Disallow: /admin/",

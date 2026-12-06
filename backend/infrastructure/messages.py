@@ -16,8 +16,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.landing.heading": "QR-сайт",
         "pages.landing.workingName": "Рабочее название. Имя продукта и домен ещё не выбраны.",
         "pages.landing.lead": (
-            "Это каркас будущего сервиса. Создание кодов, кабинет и перенаправления "
-            "подключаются на следующих этапах сборки."
+            "Сервис собирает статические и динамические коды. Публичное имя и домен ещё не выбраны."
         ),
         "pages.landing.openApp": "Открыть приложение",
         "pages.landing.privacy": "Политика конфиденциальности",
@@ -81,8 +80,35 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.app.lead": (
             "Сборка интерфейса не найдена. Соберите frontend и откройте приложение снова."
         ),
-        "pages.redirect.title": "Адрес зарезервирован",
-        "pages.redirect.body": "Перенаправление по этому адресу ещё не включено.",
+        "pages.redirect.title": "Код не найден",
+        "pages.redirect.body": "Такого кода нет.",
+        "pages.redirect.missingTitle": "Код не найден",
+        "pages.redirect.missingBody": "Такого кода нет.",
+        "pages.redirect.disabledTitle": "Код выключен",
+        "pages.redirect.disabledBody": "Владелец выключил этот код.",
+        "pages.redirect.expiredTitle": "Срок кода истёк",
+        "pages.redirect.expiredBody": "Срок этого кода закончился.",
+        "pages.redirect.retiredTitle": "Код снят",
+        "pages.redirect.retiredBody": "Этот код снят и больше не открывается.",
+        "pages.redirect.passwordTitle": "Нужен пароль",
+        "pages.redirect.passwordBody": "Владелец закрыл код паролем.",
+        "pages.redirect.passwordLabel": "Пароль",
+        "pages.redirect.passwordSubmit": "Открыть",
+        "pages.redirect.warningTitle": "Адрес заблокирован",
+        "pages.redirect.warningBody": "Этот адрес есть в списке блокировки. Перехода нет.",
+        "pages.redirect.report": "Жалоба",
+        "pages.redirect.reportSubmit": "Отправить жалобу",
+        "pages.redirect.reportedTitle": "Жалоба принята",
+        "pages.redirect.reportedBody": "Сообщение записано.",
+        "pages.forms.closed": "Сбор данных на странице выключен.",
+        "pages.embed.title": "Встраивание кода",
+        "pages.embed.lead": "Ссылка напечатанного кода.",
+        "pages.status.title": "Состояние переходов",
+        "pages.status.ok": "База отвечает.",
+        "pages.status.down": "База не отвечает.",
+        "pages.status.channelOn": "Канал оповещения задан.",
+        "pages.status.channelOff": "Канал оповещения не задан.",
+        "errors.forms_closed": "Сбор данных выключен",
         "pages.guide.title": "Формат ошибок API",
         "pages.guide.lead": (
             "Ответы об ошибках на /api/v1 устроены одинаково. "
@@ -115,8 +141,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.landing.heading": "QR site",
         "pages.landing.workingName": "Working title. The product name and domain are not chosen.",
         "pages.landing.lead": (
-            "This is the service skeleton. Code creation, the account area, and redirects "
-            "arrive in later build stages."
+            "The service builds static and dynamic codes. "
+            "The public name and domain are not chosen."
         ),
         "pages.landing.openApp": "Open the app",
         "pages.landing.privacy": "Privacy policy",
@@ -182,8 +208,35 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.app.lead": (
             "The interface build was not found. Build the frontend and open the app again."
         ),
-        "pages.redirect.title": "Address reserved",
-        "pages.redirect.body": "Redirects on this address are not enabled yet.",
+        "pages.redirect.title": "Code not found",
+        "pages.redirect.body": "That code does not exist.",
+        "pages.redirect.missingTitle": "Code not found",
+        "pages.redirect.missingBody": "That code does not exist.",
+        "pages.redirect.disabledTitle": "Code is off",
+        "pages.redirect.disabledBody": "The owner turned this code off.",
+        "pages.redirect.expiredTitle": "Code expired",
+        "pages.redirect.expiredBody": "This code is past its end date.",
+        "pages.redirect.retiredTitle": "Code removed",
+        "pages.redirect.retiredBody": "This code was removed and no longer opens.",
+        "pages.redirect.passwordTitle": "Password required",
+        "pages.redirect.passwordBody": "The owner locked this code with a password.",
+        "pages.redirect.passwordLabel": "Password",
+        "pages.redirect.passwordSubmit": "Open",
+        "pages.redirect.warningTitle": "Address blocked",
+        "pages.redirect.warningBody": "This address is on the block list. There is no redirect.",
+        "pages.redirect.report": "Report",
+        "pages.redirect.reportSubmit": "Send the report",
+        "pages.redirect.reportedTitle": "Report received",
+        "pages.redirect.reportedBody": "The message was recorded.",
+        "pages.forms.closed": "Collecting data on this page is off.",
+        "pages.embed.title": "Embedded code",
+        "pages.embed.lead": "Link of the printed code.",
+        "pages.status.title": "Redirect status",
+        "pages.status.ok": "The database answers.",
+        "pages.status.down": "The database does not answer.",
+        "pages.status.channelOn": "An alert channel is set.",
+        "pages.status.channelOff": "An alert channel is not set.",
+        "errors.forms_closed": "Data collection is off",
         "pages.guide.title": "API error format",
         "pages.guide.lead": (
             "Error responses under /api/v1 share one shape. "

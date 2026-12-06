@@ -16,12 +16,12 @@ def test_indexable_pages_and_english_switch():
     landing = client.get("/")
     assert landing.status_code == 200
     text = landing.content.decode()
-    assert "каркас будущего сервиса" in text
+    assert "динамические коды" in text
     assert "X-Robots-Tag" not in landing
     english = client.get("/?lang=en")
     english_text = english.content.decode()
-    assert "service skeleton" in english_text
-    assert "каркас будущего сервиса" not in english_text
+    assert "static and dynamic codes" in english_text
+    assert "динамические коды" not in english_text
     fresh = Client()
     assert fresh.get("/legal/privacy/").status_code == 200
     assert fresh.get("/legal/offer/").status_code == 200
@@ -33,7 +33,7 @@ def test_language_cookie_overrides_the_browser_language():
     client = Client()
     chosen = client.get("/?lang=ru", HTTP_ACCEPT_LANGUAGE="en")
     assert chosen.cookies["qr_lang"].value == "ru"
-    assert "каркас будущего сервиса" in chosen.content.decode()
+    assert "динамические коды" in chosen.content.decode()
     stayed = client.get("/legal/privacy/", HTTP_ACCEPT_LANGUAGE="en")
     assert "не является юридическим документом" in stayed.content.decode()
 
@@ -47,6 +47,8 @@ def test_robots_and_sitemap_skip_the_app():
     assert "Disallow: /app/" in body
     assert "Disallow: /staff-console/" in body
     assert "Disallow: /r/" in body
+    assert "Disallow: /s/" in body
+    assert "Disallow: /status/" in body
     assert "Sitemap: http://testserver/sitemap.xml" in body
     sitemap = client.get("/sitemap.xml").content.decode()
     assert "http://testserver/" in sitemap

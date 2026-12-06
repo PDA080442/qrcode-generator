@@ -35,6 +35,10 @@ class CodeIn(Schema):
     version: int = 0
     style: dict | None = None
     folder: int | None = None
+    mode: str = "static"
+    password: str = ""
+    expiresAt: str = ""
+    rules: list | None = None
 
 
 class DesignIn(Schema):
@@ -97,16 +101,36 @@ def register(api) -> None:
         user = _user(request)
         if isinstance(user, HttpResponse):
             return user
-        created = create_code(
-            user,
-            body.title,
-            body.kind,
-            body.payload,
-            body.ecc,
-            body.version,
-            body.style,
-            body.folder,
-        )
+        if body.mode == "dynamic":
+            from apps.redirect.service import create_dynamic
+
+            created = create_dynamic(
+                user,
+                request,
+                body.title,
+                body.kind,
+                body.payload,
+                body.ecc,
+                body.version,
+                body.style,
+                body.folder,
+                body.password,
+                body.expiresAt,
+                body.rules,
+            )
+        elif body.mode == "static":
+            created = create_code(
+                user,
+                body.title,
+                body.kind,
+                body.payload,
+                body.ecc,
+                body.version,
+                body.style,
+                body.folder,
+            )
+        else:
+            return error_response(request, 422, fields={"request": "mode"})
         if isinstance(created, str):
             return error_response(request, 422, fields={"request": created})
         return detail(user, created)

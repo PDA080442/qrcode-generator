@@ -88,6 +88,7 @@ export function EditorScreen() {
   });
   const [hidden, setHidden] = useState(false);
   const [dynamic, setDynamic] = useState(false);
+  const [publicUrl, setPublicUrl] = useState("");
   const [simple, setSimple] = useState(true);
   const [ecc, setEcc] = useState<EccName>("M");
   const [format, setFormat] = useState("png");
@@ -159,7 +160,13 @@ export function EditorScreen() {
     void (async () => {
       try {
         const text = await buildPayload(kind, payloadFields());
-        const nextMatrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
+        const encoded =
+          dynamic && publicUrl && !PRIVATE_KINDS.has(kind) ? publicUrl : text;
+        const nextMatrix = encodeMatrix(
+          encoded,
+          logo ? "H" : ecc,
+          Boolean(logo),
+        );
         const drawn = present ? defaultStyle() : style;
         const nextReport = assess(nextMatrix, drawn, printSpec);
         if (cancelled) {
@@ -168,7 +175,7 @@ export function EditorScreen() {
         setMatrix(nextMatrix);
         setMarkup(svgMarkup(nextMatrix, drawn, nextReport.pixels));
         setReport(nextReport);
-        setExpected(text);
+        setExpected(encoded);
         setVersion(nextMatrix.version);
         setFill(
           Math.round((nextMatrix.usedBits / nextMatrix.capacityBits) * 100),
@@ -219,6 +226,8 @@ export function EditorScreen() {
     side,
     present,
     safe,
+    dynamic,
+    publicUrl,
   ]);
 
   async function saveCloud() {
@@ -237,6 +246,7 @@ export function EditorScreen() {
           title: (values.url || values.name || kind).slice(0, 120),
           kind,
           payload: text,
+          mode: dynamic ? "dynamic" : "static",
           ecc: logo ? "H" : ecc,
           style: {
             foreground,
@@ -253,6 +263,10 @@ export function EditorScreen() {
         setError(t("editor.error"));
         return;
       }
+      const saved = (await response.json()) as { payload?: string };
+      if (dynamic && saved.payload) {
+        setPublicUrl(saved.payload);
+      }
       setNotice(t("account.saved"));
     } catch {
       setError(t("editor.error"));
@@ -262,8 +276,15 @@ export function EditorScreen() {
   async function downloadLocal() {
     setError("");
     setNotice("");
+    if (dynamic && !PRIVATE_KINDS.has(kind) && !publicUrl) {
+      setError(t("editor.dynamicNeedSave"));
+      return;
+    }
     try {
-      const text = await buildPayload(kind, payloadFields());
+      const text =
+        dynamic && !PRIVATE_KINDS.has(kind) && publicUrl
+          ? publicUrl
+          : await buildPayload(kind, payloadFields());
       const nextMatrix = encodeMatrix(text, logo ? "H" : ecc, Boolean(logo));
       const nextReport = assess(nextMatrix, activeStyle, printSpec);
       if (isPrintFormat(format) && !nextReport.printAllowed) {
@@ -307,6 +328,10 @@ export function EditorScreen() {
 
   async function downloadServer() {
     setError("");
+    if (dynamic && !publicUrl) {
+      setError(t("editor.dynamicNeedSave"));
+      return;
+    }
     if (report && isPrintFormat(format) && !report.printAllowed) {
       setError(t("lab.printBlocked"));
       return;
@@ -315,8 +340,8 @@ export function EditorScreen() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        kind,
-        fields: payloadFields(),
+        kind: dynamic && publicUrl ? "url" : kind,
+        fields: dynamic && publicUrl ? { url: publicUrl } : payloadFields(),
         ecc,
         format,
         pixels: report?.pixels ?? 512,
@@ -350,6 +375,14 @@ export function EditorScreen() {
   }
 
   async function copyEmbed() {
+    if (dynamic && publicUrl) {
+      const embed = publicUrl.replace("/r/", "/e/");
+      await navigator.clipboard.writeText(
+        `<iframe src="${embed}" title="QR" width="240" height="240"></iframe>`,
+      );
+      setNotice(t("editor.copied"));
+      return;
+    }
     if (!markup) {
       return;
     }
@@ -372,6 +405,11 @@ export function EditorScreen() {
           hint={dynamic ? t("mode.dynamic") : t("mode.static")}
         />
         {dynamic ? <NoticeBanner>{t("mode.banner")}</NoticeBanner> : null}
+        {dynamic && publicUrl ? (
+          <p>
+            {t("account.scannerLink")} {publicUrl}
+          </p>
+        ) : null}
         <SelectField
           id="code-kind"
           label={t("editor.kind")}

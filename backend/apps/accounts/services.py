@@ -280,13 +280,16 @@ def revoke_refresh(raw: str) -> bool:
 def deletion_notes() -> dict:
     return {
         "removes": ["codes", "files", "folders", "templates", "sessions"],
-        "dynamic": "unset",
+        "dynamic": settings.ACCOUNT_DELETE_DYNAMIC,
     }
 
 
 def delete_account(user: User, password: str) -> str:
     if authenticate_email(user.email, password) is None:
         return "password"
+    from apps.redirect.service import release_owner
+
+    release_owner(user)
     for asset in Asset.objects.filter(owner=user):
         try:
             storage_from_settings().delete(asset.storage_key)

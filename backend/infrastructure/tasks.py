@@ -63,4 +63,10 @@ def pop_render(job_id: str) -> tuple[bytes, str] | None:
     return _RESULTS.pop(job_id, None)
 
 
-REAL_TASKS = {RENDER_TASK: render_static}
+def record_redirect(payload: dict) -> str:
+    from apps.redirect.service import record_redirect as run_record
+
+    return run_record(payload)
+
+
+REAL_TASKS = {RENDER_TASK: render_static, "record_redirect": record_redirect}

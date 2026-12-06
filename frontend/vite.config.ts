@@ -62,6 +62,11 @@ export default defineConfig({
       "/static": DJANGO_ORIGIN,
       "/help": DJANGO_ORIGIN,
       "/r": DJANGO_ORIGIN,
+      "/s": DJANGO_ORIGIN,
+      "/p": DJANGO_ORIGIN,
+      "/e": DJANGO_ORIGIN,
+      "/status": DJANGO_ORIGIN,
+      "/report": DJANGO_ORIGIN,
     },
   },
   build: {

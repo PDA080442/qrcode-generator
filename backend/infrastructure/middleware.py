@@ -138,6 +138,11 @@ class SecurityHeadersMiddleware:
             path == "/app"
             or path.startswith("/app/")
             or path.startswith("/r/")
+            or path.startswith("/s/")
+            or path.startswith("/p/")
+            or path.startswith("/e/")
+            or path.startswith("/status/")
+            or path.startswith("/report/")
             or path.startswith("/api/")
             or path == "/metrics"
         )

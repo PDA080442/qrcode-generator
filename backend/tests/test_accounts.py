@@ -398,7 +398,7 @@ def test_account_deletion_removes_codes_and_files():
     )
     preview = client.get("/api/v1/account/deletion")
     assert preview.status_code == 200
-    assert preview.json()["dynamic"] == "unset"
+    assert preview.json()["dynamic"] == "retire"
     assert "codes" in preview.json()["removes"]
     missing = post(
         client,

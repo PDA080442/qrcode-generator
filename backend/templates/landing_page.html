@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <p>{% t 'pages.forms.closed' %}</p>
+  {% for block in blocks %}
+    {% if block.type == "heading" %}<h2>{{ block.text }}</h2>{% endif %}
+    {% if block.type == "text" or block.type == "address" or block.type == "coupon" or block.type == "ticket" %}
+      <p>{{ block.text }}</p>
+    {% endif %}
+    {% if block.type == "link" or block.type == "file" or block.type == "video" or block.type == "audio" or block.type == "reviews" %}
+      <p><a href="{{ block.href }}">{{ block.text }}</a></p>
+    {% endif %}
+    {% if block.type == "menu_item" %}
+      <p><a href="{{ block.href }}">{{ block.text }}</a> {{ block.price }}</p>
+    {% endif %}
+    {% if block.type == "app" %}
+      <p>{{ block.text }}</p>
+      <p><a href="{{ block.ios }}">iOS</a></p>
+      <p><a href="{{ block.android }}">Android</a></p>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

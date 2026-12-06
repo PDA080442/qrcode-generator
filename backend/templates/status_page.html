@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.status.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.status.title' %}</h1>
+  {% if ok %}
+    <p>{% t 'pages.status.ok' %}</p>
+  {% else %}
+    <p>{% t 'pages.status.down' %}</p>
+  {% endif %}
+  <p>{{ queue }}</p>
+  {% if channel %}
+    <p>{% t 'pages.status.channelOn' %}</p>
+  {% else %}
+    <p>{% t 'pages.status.channelOff' %}</p>
+  {% endif %}
+{% endblock %}

@@ -168,6 +168,30 @@ DJANGO_ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH", "staff-console").strip()
 if DJANGO_ADMIN_PATH in {"", "admin"}:
     raise ImproperlyConfigured("DJANGO_ADMIN_PATH must not be admin")
 ADMIN_ALLOWED_IPS = _csv("ADMIN_ALLOWED_IPS")
+_SAFE_KEY_ALPHABET = set("23456789abcdefghjkmnpqrstuvwxyz")
+REDIRECT_KEY_ALPHABET = os.environ.get("REDIRECT_KEY_ALPHABET", "23456789abcdefghjkmnpqrstuvwxyz")
+if len(set(REDIRECT_KEY_ALPHABET)) < 16 or any(
+    char not in _SAFE_KEY_ALPHABET for char in REDIRECT_KEY_ALPHABET
+):
+    raise ImproperlyConfigured("REDIRECT_KEY_ALPHABET is outside the redirect contract")
+REDIRECT_KEY_LENGTH = int(os.environ.get("REDIRECT_KEY_LENGTH", "8"))
+if not 8 <= REDIRECT_KEY_LENGTH <= 32:
+    raise ImproperlyConfigured("REDIRECT_KEY_LENGTH must stay between 8 and 32")
+REDIRECT_STATUS = int(os.environ.get("REDIRECT_STATUS", "302"))
+if REDIRECT_STATUS not in {302, 307}:
+    raise ImproperlyConfigured("REDIRECT_STATUS must be 302 or 307")
+REDIRECT_SCHEME = os.environ.get("REDIRECT_SCHEME", "https").strip().lower() or "https"
+if REDIRECT_SCHEME not in {"https", "http"}:
+    raise ImproperlyConfigured("REDIRECT_SCHEME must be https or http")
+REDIRECT_CACHE_SECONDS = int(os.environ.get("REDIRECT_CACHE_SECONDS", "5"))
+GEO_SOURCE = os.environ.get("GEO_SOURCE", "none").strip().lower() or "none"
+if GEO_SOURCE not in {"none", "header"}:
+    raise ImproperlyConfigured("GEO_SOURCE must be none or header")
+ACCOUNT_DELETE_DYNAMIC = os.environ.get("ACCOUNT_DELETE_DYNAMIC", "retire").strip().lower()
+if ACCOUNT_DELETE_DYNAMIC not in {"retire", "hold"}:
+    raise ImproperlyConfigured("ACCOUNT_DELETE_DYNAMIC must be retire or hold")
+LANDING_BASE_HOST = os.environ.get("LANDING_BASE_HOST", "").strip().lower().rstrip(".")
+STATUS_CHANNEL = os.environ.get("STATUS_CHANNEL", "")
 SESSION_COOKIE_NAME = "qr_session"
 CSRF_COOKIE_HTTPONLY = False
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { api, loadSession } from "../account/api";
 import { useI18n } from "../i18n/I18nProvider";
 import { encodeMatrix } from "../qr/matrix";
 import type { LabReport } from "../qr/lab";
@@ -90,21 +91,108 @@ export { AccountScreen } from "../account/AccountScreen";
 
 export function BuilderScreen() {
   const { t } = useI18n();
+  const [template, setTemplate] = useState("menu");
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [link, setLink] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function publish() {
+    setError("");
+    setNotice("");
+    const session = await loadSession();
+    if (!session.authenticated) {
+      setNotice(t("builder.needLogin"));
+      return;
+    }
+    const href = link.trim();
+    const blocks =
+      template === "card"
+        ? [
+            { type: "heading", text: title },
+            { type: "text", text: title },
+          ]
+        : [
+            { type: "heading", text: title },
+            {
+              type:
+                template === "menu"
+                  ? "menu_item"
+                  : template === "multilink"
+                    ? "link"
+                    : template,
+              text: title,
+              href,
+            },
+          ];
+    const created = await api("/api/v1/landings", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        kind: template === "card" ? "site" : template,
+        slug,
+        blocks,
+      }),
+    });
+    if (!created.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    const page = (await created.json()) as { id: number };
+    const published = await api(`/api/v1/landings/${page.id}/publish`, {
+      method: "POST",
+      body: JSON.stringify({ mode: "path" }),
+    });
+    if (!published.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setNotice(`${t("builder.published")} /p/${slug}`);
+  }
+
   return (
     <div className="stack">
       <h1>{t("builder.title")}</h1>
       <p>{t("builder.lead")}</p>
-      <ol className="builder-list">
-        <li>
-          <Card title={t("builder.hero")}>{t("landing.simple")}</Card>
-        </li>
-        <li>
-          <Card title={t("builder.text")}>{t("landing.lead")}</Card>
-        </li>
-        <li>
-          <Card title={t("builder.slot")}>{t("editor.stageCaption")}</Card>
-        </li>
-      </ol>
+      <p>{t("builder.formsClosed")}</p>
+      <SelectField
+        id="landing-template"
+        label={t("builder.template")}
+        value={template}
+        onChange={setTemplate}
+        options={[
+          { value: "menu", label: t("builder.menu") },
+          { value: "multilink", label: t("builder.links") },
+          { value: "card", label: t("builder.card") },
+          { value: "reviews", label: t("builder.reviews") },
+        ]}
+      />
+      <TextField
+        id="landing-title"
+        label={t("builder.pageTitle")}
+        value={title}
+        onChange={setTitle}
+      />
+      <TextField
+        id="landing-slug"
+        label={t("builder.slug")}
+        value={slug}
+        onChange={setSlug}
+      />
+      <TextField
+        id="landing-link"
+        label={t("builder.link")}
+        value={link}
+        onChange={setLink}
+      />
+      <Button onClick={() => void publish()}>{t("builder.publish")}</Button>
+      {notice ? <p role="status">{notice}</p> : null}
+      {error ? (
+        <div role="alert">
+          <Warning title={t("warn.scanTitle")}>{error}</Warning>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -47,7 +47,7 @@ def list_codes(user, query: str, kind: str, folder: str, tag: str, status: str):
         rows = rows.filter(tags__name=tag[:40])
     if status in {"active", "archived"}:
         rows = rows.filter(status=status)
-    return rows.order_by("-updated_at")[:200]
+    return rows.select_related("destination").order_by("-updated_at")[:200]
 
 
 def summary(user, code: QrCode) -> dict:
@@ -59,17 +59,21 @@ def summary(user, code: QrCode) -> dict:
         "folder": code.folder_id,
         "tags": list(code.tags.values_list("name", flat=True)),
         "role": role_for(user, code),
+        "mode": code.mode,
         "updated": code.updated_at.isoformat(),
     }
 
 
 def detail(user, code: QrCode) -> dict:
+    from apps.redirect.service import dynamic_public
+
     body = summary(user, code)
     body["payload"] = code.payload
     body["ecc"] = code.ecc
     body["version"] = code.version
     body["style"] = code.style
-    body["mode"] = code.mode
+    if code.mode == "dynamic":
+        body.update(dynamic_public(code))
     return body
 
 

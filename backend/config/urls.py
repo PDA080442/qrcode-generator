@@ -1,6 +1,6 @@
 """HTTP routes for the phase-1 skeleton.
 
-Public paths are listed in docs/public-urls.md. The redirect contract is not frozen.
+Public paths are listed in docs/public-urls.md and docs/redirect-contract.md.
 """
 
 from django.conf import settings
@@ -9,7 +9,15 @@ from django.urls import path
 
 from apps.api.adapter import api
 from apps.pages import views as pages
-from apps.redirect.views import redirect_reserved
+from apps.redirect.views import (
+    abuse_report,
+    embed_code,
+    landing_form,
+    landing_page,
+    redirect_key,
+    short_link,
+    status_page,
+)
 from infrastructure.health import healthz
 
 handler404 = "apps.pages.views.not_found"
@@ -27,7 +35,13 @@ urlpatterns = [
     path("help/", pages.help_page, name="help"),
     path("api/v1/guide/", pages.api_guide, name="api-guide"),
     path("api/v1/", api.urls),
-    path("r/<str:key>", redirect_reserved, name="redirect-reserved"),
+    path("r/<str:key>", redirect_key, name="redirect-key"),
+    path("s/<str:slug>", short_link, name="short-link"),
+    path("p/<str:slug>", landing_page, name="landing-page"),
+    path("p/<str:slug>/form", landing_form, name="landing-form"),
+    path("e/<str:key>", embed_code, name="embed-code"),
+    path("status/", status_page, name="status"),
+    path("report/", abuse_report, name="abuse-report"),
     path("app/", pages.app_shell, name="app"),
     path("app/<path:asset>", pages.app_shell, name="app-asset"),
 ]

@@ -38,3 +38,10 @@ def render_static(payload: dict) -> str:
     from infrastructure.tasks import render_static as run_render
 
     return run_render(payload)
+
+
+@app.task(name="record_redirect")
+def record_redirect(payload: dict) -> str:
+    from infrastructure.tasks import record_redirect as run_record
+
+    return run_record(payload)
