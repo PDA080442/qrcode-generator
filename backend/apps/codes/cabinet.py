@@ -25,7 +25,12 @@ def _style_ok(style) -> bool:
 
 
 def visible(user):
-    return QrCode.objects.filter(Q(owner=user) | Q(grants__user=user)).distinct()
+    from apps.orgs.models import Membership
+
+    org_ids = Membership.objects.filter(user=user, status="active").values("organization_id")
+    return QrCode.objects.filter(
+        Q(owner=user) | Q(grants__user=user) | Q(organization_id__in=org_ids)
+    ).distinct()
 
 
 def list_codes(user, query: str, kind: str, folder: str, tag: str, status: str):
@@ -92,11 +97,14 @@ def create_code(
         return "style"
     folder = None
     if folder_id:
-        folder = Folder.objects.filter(owner=user, pk=folder_id).first()
-        if folder is None:
-            return "folder"
+        from apps.orgs.access import folder_access
+
+        state, folder = folder_access(user, folder_id)
+        if state != "ok":
+            return "forbidden" if state == "forbidden" else "folder"
     code = QrCode.objects.create(
         owner=user,
+        organization_id=folder.organization_id if folder else None,
         folder=folder,
         title=title.strip(),
         kind=kind,
@@ -106,6 +114,10 @@ def create_code(
         version=version,
         style=style or {},
     )
+    if folder is not None and folder.organization_id:
+        from apps.orgs.audit import record
+
+        record(folder.organization, user, "code.create", "code", str(code.id), {})
     return code
 
 
@@ -120,6 +132,10 @@ def update_design(user, code: QrCode, changes: dict) -> str:
             return "fields"
         code.title = title
     if "style" in changes:
+        from apps.orgs.access import style_locked
+
+        if style_locked(user, code):
+            return "forbidden"
         if not _style_ok(changes["style"]):
             return "style"
         code.style = changes["style"]
@@ -134,10 +150,13 @@ def update_design(user, code: QrCode, changes: dict) -> str:
         if folder_id in {None, ""}:
             code.folder = None
         else:
-            folder = Folder.objects.filter(owner=code.owner, pk=folder_id).first()
-            if folder is None:
-                return "folder"
+            from apps.orgs.access import folder_access
+
+            state, folder = folder_access(user, int(folder_id))
+            if state != "ok":
+                return "forbidden" if state == "forbidden" else "folder"
             code.folder = folder
+            code.organization_id = folder.organization_id
     if "tags" in changes:
         names = [str(name)[:40] for name in changes["tags"] if str(name).strip()]
         tags = []
@@ -154,6 +173,8 @@ def clone_code(user, code: QrCode):
         return None
     copy = QrCode.objects.create(
         owner=user,
+        organization_id=code.organization_id,
+        folder=code.folder,
         title=f"{code.title[:110]} (2)",
         kind=code.kind,
         mode="static",
@@ -175,7 +196,7 @@ def bulk(user, ids: list, action: str, folder_id, tag_name: str) -> str:
     if any(not allows(user, code, minimum) for code in codes):
         return "forbidden"
     if action == "delete":
-        QrCode.objects.filter(id__in=ids, owner=user).delete()
+        QrCode.objects.filter(id__in=unique).delete()
         return "ok"
     if action == "archive":
         QrCode.objects.filter(id__in=ids).update(status="archived")

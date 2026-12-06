@@ -13,6 +13,10 @@ from django.db import models
 
 class Folder(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey(
+        "orgs.Organization", null=True, blank=True, on_delete=models.CASCADE
+    )
+    project = models.ForeignKey("orgs.Project", null=True, blank=True, on_delete=models.CASCADE)
     name = models.CharField(max_length=80)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -33,6 +37,9 @@ class Tag(models.Model):
 class QrCode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey(
+        "orgs.Organization", null=True, blank=True, on_delete=models.SET_NULL
+    )
     folder = models.ForeignKey(Folder, null=True, blank=True, on_delete=models.SET_NULL)
     tags = models.ManyToManyField(Tag, blank=True)
     title = models.CharField(max_length=120)
@@ -51,6 +58,7 @@ class QrCode(models.Model):
             models.Index(fields=["owner", "-created_at"]),
             models.Index(fields=["owner", "kind"]),
             models.Index(fields=["owner", "status"]),
+            models.Index(fields=["organization", "-created_at"]),
         ]
 
 
@@ -67,14 +75,21 @@ class CodeGrant(models.Model):
 
 class DesignTemplate(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey(
+        "orgs.Organization", null=True, blank=True, on_delete=models.CASCADE
+    )
     name = models.CharField(max_length=80)
     style = models.JSONField(default=dict)
+    locked = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Asset(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey(
+        "orgs.Organization", null=True, blank=True, on_delete=models.CASCADE
+    )
     kind = models.CharField(max_length=16)
     size = models.PositiveIntegerField()
     sha256 = models.CharField(max_length=64)

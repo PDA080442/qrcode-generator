@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cluster {
@@ -101,6 +103,12 @@ h3 {
 .stamp {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+}
+
+.table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 table {

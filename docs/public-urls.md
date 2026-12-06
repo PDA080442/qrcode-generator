@@ -19,7 +19,7 @@
 | `/report/` | Жалоба на адрес | `noindex` | форма, без перехода дальше |
 | `/r/<ключ>/place` | Согласие на координаты | `noindex` | обычный `/r/<ключ>` сюда не ведёт |
 | `/n/<токен>` | Отписка от писем о сканах | `noindex` | выключает сводку и порог |
-| `/api/v1/` | HTTP API | `noindex` | `GET /api/v1/meta`, `POST /api/v1/render`, вход, кабинет и `/api/v1/analytics/`, схема |
+| `/api/v1/` | HTTP API | `noindex` | `GET /api/v1/meta`, `POST /api/v1/render`, вход, кабинет, `/api/v1/analytics/`, `/api/v1/orgs/` и схема |
 | `/api/v1/openapi.json` | схема OpenAPI | `noindex` | отдаётся |
 | `/api/v1/guide/` | описание формата ошибок | `noindex` | отдаётся |
 | `/healthz` | живость | закрыто в `robots.txt` | база и версия, без секретов |

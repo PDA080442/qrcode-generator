@@ -9,7 +9,8 @@ admin.site.site_header = "QR"
 class UserAdmin(admin.ModelAdmin):
     list_display = ("email", "status", "is_staff", "is_active", "deleted_at")
     search_fields = ("email",)
-    readonly_fields = ("password", "deleted_at", "email_verified_at")
+    readonly_fields = ("password", "deleted_at", "email_verified_at", "totp_enabled")
+    exclude = ("totp_secret",)
     ordering = ("email",)
 
 

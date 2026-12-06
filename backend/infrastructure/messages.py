@@ -156,6 +156,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mail.resetBody": "Код сброса пароля: {token}",
         "mail.inviteSubject": "Приглашение",
         "mail.inviteBody": "Код приглашения: {token}",
+        "mail.orgInviteSubject": "Приглашение в организацию",
+        "mail.orgInviteBody": "Код приглашения: {token}",
+        "errors.plan_required": "Брендинг кабинета для этого тарифа не включён",
     },
     "en": {
         "pages.landing.title": "QR site",
@@ -310,6 +313,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mail.resetBody": "Password reset code: {token}",
         "mail.inviteSubject": "Invitation",
         "mail.inviteBody": "Invitation code: {token}",
+        "mail.orgInviteSubject": "Organization invitation",
+        "mail.orgInviteBody": "Invitation code: {token}",
+        "errors.plan_required": "Cabinet branding is not enabled for this plan",
     },
 }
 

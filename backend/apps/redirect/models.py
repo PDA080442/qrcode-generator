@@ -95,6 +95,9 @@ class LandingForm(models.Model):
 
 class CustomDomain(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey(
+        "orgs.Organization", null=True, blank=True, on_delete=models.CASCADE
+    )
     hostname = models.CharField(max_length=253, unique=True)
     status = models.CharField(max_length=16, default="pending")
     token = models.CharField(max_length=64)

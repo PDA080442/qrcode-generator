@@ -53,6 +53,16 @@ class RefreshIn(Schema):
     refresh: str = ""
 
 
+class TotpIn(Schema):
+    ticket: str = ""
+    code: str = ""
+
+
+class SsoIn(Schema):
+    organization: int
+    assertion: str = ""
+
+
 class DeleteIn(Schema):
     password: str
     acknowledge: bool = False
@@ -90,6 +100,7 @@ def _profile(user) -> dict:
         "staff": user.is_staff,
         "publicSignup": settings.PUBLIC_SIGNUP,
         "sessionMode": settings.SESSION_MODE,
+        "mfaEnabled": bool(user.totp_enabled),
     }
 
 
@@ -138,6 +149,81 @@ def register(api) -> None:
             note_failure(email)
             return error_response(request, 401, fields={"credentials": "invalid"})
         clear_failures(email)
+        if user.totp_enabled:
+            from apps.accounts.totp import issue_ticket
+
+            return {"authenticated": False, "mfa": True, "ticket": issue_ticket(user)}
+        if settings.SESSION_MODE == "jwt":
+            return {**_profile(user), **issue_jwt(user)}
+        start_cookie_session(request, user)
+        return _profile(user)
+
+    @api.post("/auth/login/totp")
+    def second_factor(request, body: TotpIn):
+        if not csrf_ok(request):
+            return error_response(request, 403)
+        from apps.accounts.totp import consume_second_factor
+
+        user = consume_second_factor(body.ticket, body.code)
+        if user is None:
+            return error_response(request, 401, fields={"code": "invalid"})
+        if settings.SESSION_MODE == "jwt":
+            return {**_profile(user), **issue_jwt(user)}
+        start_cookie_session(request, user)
+        return _profile(user)
+
+    @api.post("/auth/totp/start")
+    def totp_start(request):
+        user = guard(request)
+        if isinstance(user, HttpResponse):
+            return user
+        from apps.accounts.totp import begin_setup
+
+        return {"secret": begin_setup(user)}
+
+    @api.post("/auth/totp/confirm")
+    def totp_confirm(request, body: TotpIn):
+        user = guard(request)
+        if isinstance(user, HttpResponse):
+            return user
+        from apps.accounts.totp import confirm_setup
+        from apps.orgs.audit import record
+        from apps.orgs.models import Membership
+
+        codes = confirm_setup(user, body.code)
+        if codes is None:
+            return error_response(request, 422, fields={"code": "invalid"})
+        for row in Membership.objects.filter(user=user, status="active"):
+            record(row.organization, user, "totp.on", "user", str(user.pk), {})
+        return {"recovery": codes}
+
+    @api.post("/auth/totp/disable")
+    def totp_disable(request, body: TotpIn):
+        user = guard(request)
+        if isinstance(user, HttpResponse):
+            return user
+        from apps.accounts.totp import disable
+
+        if not disable(user, body.code):
+            return error_response(request, 422, fields={"code": "invalid"})
+        return {"ok": True}
+
+    @api.post("/auth/sso")
+    def sso_enter(request, body: SsoIn):
+        if not csrf_ok(request):
+            return error_response(request, 403)
+        from apps.accounts.totp import issue_ticket
+        from apps.orgs.models import Organization
+        from apps.orgs.sso import complete
+
+        org = Organization.objects.filter(pk=body.organization).first()
+        if org is None:
+            return error_response(request, 404)
+        status, user = complete(org, body.assertion)
+        if user is None:
+            return error_response(request, 422, fields={"sso": status})
+        if user.totp_enabled:
+            return {"authenticated": False, "mfa": True, "ticket": issue_ticket(user)}
         if settings.SESSION_MODE == "jwt":
             return {**_profile(user), **issue_jwt(user)}
         start_cookie_session(request, user)

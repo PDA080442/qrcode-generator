@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from apps.codes.access import allows
-from apps.codes.models import Folder, QrCode
+from apps.codes.models import QrCode
 from apps.codes.privacy import cloud_allowed
 from apps.redirect.cache import drop_entry, get_entry, put_entry
 from apps.redirect.dns import lookup_txt
@@ -214,12 +214,15 @@ def create_dynamic(
         return "expires"
     folder = None
     if folder_id:
-        folder = Folder.objects.filter(owner=user, pk=folder_id).first()
-        if folder is None:
-            return "folder"
+        from apps.orgs.access import folder_access
+
+        state, folder = folder_access(user, folder_id)
+        if state != "ok":
+            return "forbidden" if state == "forbidden" else "folder"
     key = mint_key()
     code = QrCode.objects.create(
         owner=user,
+        organization_id=folder.organization_id if folder else None,
         folder=folder,
         title=title.strip(),
         kind=kind,
@@ -239,6 +242,10 @@ def create_dynamic(
         rules=checked,
     )
     DestinationRevision.objects.create(destination=dest, url=clean)
+    if folder is not None and folder.organization_id:
+        from apps.orgs.audit import record
+
+        record(folder.organization, user, "code.create", "code", str(code.id), {})
     return code
 
 

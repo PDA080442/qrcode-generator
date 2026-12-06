@@ -45,6 +45,8 @@ class User(AbstractUser):
     status = models.CharField(max_length=16, default="pending")
     email_verified_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
+    totp_secret = models.TextField(blank=True)
+    totp_enabled = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
@@ -87,6 +89,15 @@ class LoginAttempt(models.Model):
     email = models.EmailField(unique=True)
     failures = models.PositiveIntegerField(default=0)
     window_started = models.DateTimeField()
+
+
+class RecoveryCode(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "code_hash"])]
 
 
 class Consent(models.Model):

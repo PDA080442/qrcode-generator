@@ -95,3 +95,5 @@ APEX_HOST=localhost sh deploy/certs/make-dev-cert.sh
 Динамический переход описан в `docs/redirect-contract.md`. Для локальной печати задайте одноразовый `PUBLIC_BASE_URL`. `GEO_SOURCE` по умолчанию `none`, `ACCOUNT_DELETE_DYNAMIC` по умолчанию `retire`. `LANDING_BASE_HOST` и `STATUS_CHANNEL` пустые, пока домен и канал не выбраны.
 
 Аналитика описана в `docs/analytics.md`. `ANALYTICS_COLLECTION` и `SHOWCASE_COUNTER` по умолчанию выключены. `SCAN_RETENTION_DAYS=0` значит, что срок хранения не задан.
+
+Команды описаны в `docs/teams.md`. `ORG_ROLES` задаёт четыре роли как временный набор. `WHITE_LABEL_PLANS` пуст, поэтому оформление кабинета выключено. `TOTP_KEY` пуст, пока ключ шифрования не задан отдельно.

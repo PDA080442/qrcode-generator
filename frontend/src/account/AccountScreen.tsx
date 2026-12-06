@@ -10,6 +10,7 @@ import {
 } from "../design/ui";
 import { useI18n } from "../i18n/I18nProvider";
 import { api, loadSession, type Session } from "./api";
+import { TeamPanel } from "./TeamPanel";
 
 type Folder = { id: number; name: string };
 type CodeRow = {
@@ -46,6 +47,8 @@ export function AccountScreen() {
   const [shortSlug, setShortSlug] = useState("");
   const [shortUrl, setShortUrl] = useState("");
   const [metrika, setMetrika] = useState(false);
+  const [mfaTicket, setMfaTicket] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
 
   async function reload(nextQuery = query, nextFolder = folder) {
     const params = new URLSearchParams();
@@ -88,9 +91,32 @@ export function AccountScreen() {
       setError(t("warn.generic"));
       return;
     }
+    const body = (await response.json()) as { mfa?: boolean; ticket?: string };
+    if (body.mfa && body.ticket) {
+      setMfaTicket(body.ticket);
+      setPassword("");
+      return;
+    }
     const next = await loadSession();
     setSession(next);
     setPassword("");
+    await reload();
+  }
+
+  async function confirmMfa() {
+    setError("");
+    const response = await api("/api/v1/auth/login/totp", {
+      method: "POST",
+      body: JSON.stringify({ ticket: mfaTicket, code: mfaCode }),
+    });
+    if (!response.ok) {
+      setError(t("warn.generic"));
+      return;
+    }
+    setMfaTicket("");
+    setMfaCode("");
+    const next = await loadSession();
+    setSession(next);
     await reload();
   }
 
@@ -179,6 +205,20 @@ export function AccountScreen() {
           <Button variant="primary" type="submit">
             {t("account.submit")}
           </Button>
+          {mfaTicket ? (
+            <>
+              <TextField
+                id="mfa-code"
+                label={t("account.mfaPrompt")}
+                value={mfaCode}
+                onChange={setMfaCode}
+                inputMode="numeric"
+              />
+              <Button type="button" onClick={() => void confirmMfa()}>
+                {t("account.mfaSubmit")}
+              </Button>
+            </>
+          ) : null}
         </form>
         <TextField
           id="reset-token"
@@ -254,50 +294,52 @@ export function AccountScreen() {
       {codes.length === 0 ? (
         <StatusBlock kind="empty" title={t("account.empty")} />
       ) : (
-        <table>
-          <caption>{t("account.title")}</caption>
-          <thead>
-            <tr>
-              <th>{t("account.open")}</th>
-              <th>{t("account.kind")}</th>
-              <th>{t("mode.label")}</th>
-              <th>{t("account.status")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {codes.map((code) => (
-              <tr key={code.id}>
-                <td>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(code.id)}
-                      onChange={() =>
-                        setPicked((current) =>
-                          current.includes(code.id)
-                            ? current.filter((id) => id !== code.id)
-                            : [...current, code.id],
-                        )
-                      }
-                    />{" "}
-                    {code.title}
-                  </label>
-                </td>
-                <td>{code.kind}</td>
-                <td>
-                  {code.mode === "dynamic"
-                    ? t("mode.dynamic")
-                    : t("mode.static")}
-                </td>
-                <td>
-                  {code.status === "archived"
-                    ? t("account.archived")
-                    : t("account.active")}
-                </td>
+        <div className="table-scroll">
+          <table>
+            <caption>{t("account.title")}</caption>
+            <thead>
+              <tr>
+                <th>{t("account.open")}</th>
+                <th>{t("account.kind")}</th>
+                <th>{t("mode.label")}</th>
+                <th>{t("account.status")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {codes.map((code) => (
+                <tr key={code.id}>
+                  <td>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={picked.includes(code.id)}
+                        onChange={() =>
+                          setPicked((current) =>
+                            current.includes(code.id)
+                              ? current.filter((id) => id !== code.id)
+                              : [...current, code.id],
+                          )
+                        }
+                      />{" "}
+                      {code.title}
+                    </label>
+                  </td>
+                  <td>{code.kind}</td>
+                  <td>
+                    {code.mode === "dynamic"
+                      ? t("mode.dynamic")
+                      : t("mode.static")}
+                  </td>
+                  <td>
+                    {code.status === "archived"
+                      ? t("account.archived")
+                      : t("account.active")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <div className="row">
         <Button
@@ -448,6 +490,7 @@ export function AccountScreen() {
       <Button onClick={() => void removeAccount()}>
         {t("account.deleteConfirm")}
       </Button>
+      <TeamPanel />
       {error ? (
         <div role="alert">
           <Warning title={t("warn.scanTitle")}>{error}</Warning>

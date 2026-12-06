@@ -132,7 +132,8 @@ def register(api) -> None:
         else:
             return error_response(request, 422, fields={"request": "mode"})
         if isinstance(created, str):
-            return error_response(request, 422, fields={"request": created})
+            status = 403 if created == "forbidden" else 422
+            return error_response(request, status, fields={"request": created})
         return detail(user, created)
 
     @api.get("/codes/{code_id}")
@@ -217,7 +218,15 @@ def register(api) -> None:
         user = actor(request)
         if user is None:
             return error_response(request, 401)
-        return [{"id": row.pk, "name": row.name} for row in Folder.objects.filter(owner=user)]
+        from django.db.models import Q
+
+        from apps.orgs.models import Membership
+
+        org_ids = Membership.objects.filter(user=user, status="active").values("organization_id")
+        rows = Folder.objects.filter(
+            Q(owner=user, organization__isnull=True) | Q(organization_id__in=org_ids)
+        )
+        return [{"id": row.pk, "name": row.name} for row in rows]
 
     @api.post("/folders")
     def add_folder(request, body: NameIn):
@@ -235,9 +244,20 @@ def register(api) -> None:
         user = _user(request)
         if isinstance(user, HttpResponse):
             return user
-        deleted, _details = Folder.objects.filter(owner=user, pk=folder_id).delete()
-        if not deleted:
+        from apps.orgs.access import gate
+
+        row = Folder.objects.filter(pk=folder_id).first()
+        if row is None:
             return error_response(request, 404)
+        if row.organization_id is None:
+            if row.owner_id != user.id:
+                return error_response(request, 404)
+        else:
+            _org, problem = gate(user, row.organization_id, "member")
+            if problem:
+                status = 403 if problem == "forbidden" else 404
+                return error_response(request, status)
+        row.delete()
         return {"ok": True}
 
     @api.get("/tags")
@@ -300,8 +320,14 @@ def register(api) -> None:
         user = actor(request)
         if user is None:
             return error_response(request, 401)
-        asset = Asset.objects.filter(pk=asset_id, owner=user, status="clean").first()
+        from apps.orgs.access import active
+
+        asset = Asset.objects.filter(pk=asset_id, status="clean").first()
         if asset is None:
+            return error_response(request, 404)
+        if asset.owner_id != user.id and (
+            asset.organization_id is None or active(user, asset.organization) is None
+        ):
             return error_response(request, 404)
         try:
             data = storage_from_settings().get(asset.storage_key)
