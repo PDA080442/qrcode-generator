@@ -25,7 +25,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    image: qr-backend:${APP_VERSION:-0.1.0}
+    image: qr-backend:${APP_VERSION:-0.2.0}
     env_file:
       - path: ../.env
         required: false
@@ -41,7 +41,7 @@ services:
       POSTGRES_PORT: "5432"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       PROJECT_CONTACT_EMAIL: ${PROJECT_CONTACT_EMAIL:-}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
+      APP_VERSION: ${APP_VERSION:-0.2.0}
       BUILD_NUMBER: ${BUILD_NUMBER:-0}
       TRUST_PROXY: "true"
       ENABLE_HSTS: ${ENABLE_HSTS:-false}
@@ -94,7 +94,7 @@ services:
   nginx:
     build:
       context: ./nginx
-    image: qr-nginx:${APP_VERSION:-0.1.0}
+    image: qr-nginx:${APP_VERSION:-0.2.0}
     environment:
       TLS_MODE: ${TLS_MODE:-off}
       WWW_REDIRECT: ${WWW_REDIRECT:-false}
@@ -121,7 +121,7 @@ services:
     restart: unless-stopped
 
   celery:
-    image: qr-backend:${APP_VERSION:-0.1.0}
+    image: qr-backend:${APP_VERSION:-0.2.0}
     profiles: ["queue"]
     entrypoint: ["celery", "-A", "infrastructure.celery_app:app", "worker", "--loglevel=INFO"]
     env_file:

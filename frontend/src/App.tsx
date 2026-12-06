@@ -1,18 +1,47 @@
-import { useEffect, useState } from "react";
-import { loadPixiEngine, loadThreeEngine } from "./engines/load";
+import { useEffect, useState, type MouseEvent } from "react";
+import {
+  AccountScreen,
+  AnalyticsScreen,
+  BuilderScreen,
+  EditorScreen,
+  GalleryScreen,
+  HelpScreen,
+  LabScreen,
+  LandingScreen,
+  screenFromPath,
+} from "./design/screens";
+import { useTheme } from "./design/theme";
 import { useI18n } from "./i18n/I18nProvider";
 
 type Health = "unknown" | "ok" | "down";
-type Engines = "idle" | "ready";
 
-function apiBase(): string {
-  return (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+const LINKS = [
+  ["", "nav.landing"],
+  ["/editor", "nav.editor"],
+  ["/lab", "nav.lab"],
+  ["/account", "nav.account"],
+  ["/builder", "nav.builder"],
+  ["/analytics", "nav.analytics"],
+  ["/help", "nav.help"],
+  ["/gallery", "nav.gallery"],
+] as const;
+
+function usePath(): string {
+  const [path, setPath] = useState(() => window.location.pathname);
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  return path;
 }
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
+  const { theme, setTheme } = useTheme();
+  const path = usePath();
+  const screen = screenFromPath(path);
   const [health, setHealth] = useState<Health>("unknown");
-  const [engines, setEngines] = useState<Engines>("idle");
 
   useEffect(() => {
     document.title = t("app.title");
@@ -20,16 +49,14 @@ export function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${apiBase()}/healthz`, { signal: controller.signal })
+    fetch("/healthz", { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
           throw new Error("health");
         }
         return response.json() as Promise<{ status?: string }>;
       })
-      .then((body) => {
-        setHealth(body.status === "ok" ? "ok" : "down");
-      })
+      .then((body) => setHealth(body.status === "ok" ? "ok" : "down"))
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
@@ -39,16 +66,6 @@ export function App() {
     return () => controller.abort();
   }, []);
 
-  async function loadEngines() {
-    const [three, pixi] = await Promise.all([
-      loadThreeEngine(),
-      loadPixiEngine(),
-    ]);
-    if (three.chunkMarker.length > 0 && pixi.chunkMarker.length > 0) {
-      setEngines("ready");
-    }
-  }
-
   const healthText =
     health === "ok"
       ? t("app.healthOk")
@@ -56,50 +73,103 @@ export function App() {
         ? t("app.healthDown")
         : t("app.healthUnknown");
 
+  function go(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    window.history.pushState({}, "", href);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }
+
   return (
-    <main>
-      <p>
-        <a href={`/?lang=${locale}`}>{t("app.home")}</a>
-      </p>
-      <h1>{t("app.title")}</h1>
-      <p>{t("app.workingName")}</p>
-      <p>{t("app.skeleton")}</p>
-      <section>
-        <h2>{t("app.healthLabel")}</h2>
-        <p>{healthText}</p>
-      </section>
-      <section>
-        <h2>{t("app.languageLabel")}</h2>
-        <button
-          type="button"
-          aria-pressed={locale === "ru"}
-          onClick={() => setLocale("ru")}
+    <div className="app-shell">
+      <header className="app-bar">
+        <a href="/">{t("app.home")}</a>
+        <nav className="app-nav" aria-label={t("nav.label")}>
+          {LINKS.map(([suffix, key]) => {
+            const href = `/app${suffix}`;
+            const current = screenFromPath(href) === screen;
+            return (
+              <a
+                key={key}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                onClick={(event) => go(event, href)}
+              >
+                {t(key)}
+              </a>
+            );
+          })}
+        </nav>
+        <div className="cluster" role="group" aria-label={t("theme.label")}>
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={theme === "blueprint"}
+            onClick={() => setTheme("blueprint")}
+          >
+            {t("theme.blueprint")}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={theme === "paper"}
+            onClick={() => setTheme("paper")}
+          >
+            {t("theme.paper")}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={theme === "scan"}
+            onClick={() => setTheme("scan")}
+          >
+            {t("theme.scan")}
+          </button>
+        </div>
+        <div
+          className="cluster"
+          role="group"
+          aria-label={t("app.languageLabel")}
         >
-          {t("app.languageRu")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={locale === "en"}
-          onClick={() => setLocale("en")}
-        >
-          {t("app.languageEn")}
-        </button>
-      </section>
-      <section>
-        <h2>{t("app.enginesLabel")}</h2>
-        <p>{t("app.enginesHint")}</p>
-        <button type="button" onClick={() => void loadEngines()}>
-          {t("app.enginesLoad")}
-        </button>
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={locale === "ru"}
+            onClick={() => setLocale("ru")}
+          >
+            {t("app.languageRu")}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={locale === "en"}
+            onClick={() => setLocale("en")}
+          >
+            {t("app.languageEn")}
+          </button>
+        </div>
         <p>
-          {engines === "ready" ? t("app.enginesThree") : t("app.enginesIdle")}
+          {t("app.healthLabel")}: {healthText}
         </p>
-        {engines === "ready" ? <p>{t("app.enginesPixi")}</p> : null}
-      </section>
-      <nav>
-        <a href={`/legal/privacy/?lang=${locale}`}>{t("app.privacy")}</a>
-        <a href={`/legal/offer/?lang=${locale}`}>{t("app.offer")}</a>
-      </nav>
-    </main>
+      </header>
+      <main className="screen">
+        {screen === "landing" ? <LandingScreen /> : null}
+        {screen === "editor" ? <EditorScreen /> : null}
+        {screen === "lab" ? <LabScreen /> : null}
+        {screen === "account" ? <AccountScreen /> : null}
+        {screen === "builder" ? <BuilderScreen /> : null}
+        {screen === "analytics" ? <AnalyticsScreen /> : null}
+        {screen === "help" ? <HelpScreen /> : null}
+        {screen === "gallery" ? <GalleryScreen /> : null}
+      </main>
+    </div>
   );
 }

@@ -5,6 +5,7 @@
   <meta name="description" content="{% t 'pages.landing.description' %}" />
 {% endblock %}
 {% block content %}
+  <article class="sheet">
   <h1>{% t 'pages.landing.heading' %}</h1>
   <p>{% t 'pages.landing.workingName' %}</p>
   <p>{% t 'pages.landing.lead' %}</p>
@@ -14,4 +15,5 @@
     <a href="{% url 'offer' %}">{% t 'pages.landing.offer' %}</a>
     <a href="{% url 'api-guide' %}">{% t 'pages.landing.guide' %}</a>
   </nav>
+  </article>
 {% endblock %}

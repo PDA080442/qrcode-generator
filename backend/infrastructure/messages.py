@@ -23,6 +23,28 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.landing.privacy": "Политика конфиденциальности",
         "pages.landing.offer": "Оферта",
         "pages.landing.guide": "Формат ошибок API",
+        "pages.landing.help": "Справка",
+        "pages.theme.label": "Тема оформления",
+        "pages.theme.blueprint": "Синька",
+        "pages.theme.paper": "Светлый лист",
+        "pages.theme.scan": "Плоский режим",
+        "pages.help.title": "Справка",
+        "pages.help.lead": "Короткие пояснения к предупреждениям. Это не юридический текст.",
+        "pages.help.scanTitle": "Плохо сканируется",
+        "pages.help.scanBody": (
+            "Предупреждение всегда состоит из значка и слов. Цвета недостаточно. "
+            "Плоский режим убирает эффекты и оставляет тёмный знак на светлом поле."
+        ),
+        "pages.help.dynamicTitle": "Динамический код",
+        "pages.help.dynamicBody": (
+            "Динамический адрес можно сменить после печати. Напечатанный рисунок "
+            "тогда ведёт уже не туда, куда вёл в день печати."
+        ),
+        "pages.help.honestTitle": "Чего сервис не делает",
+        "pages.help.honestBody": (
+            "Сервис не выдаёт идентификатор СБП и не оформляет знаки под вид "
+            "Честного ЗНАКа, ФНС или Госуслуг."
+        ),
         "pages.privacy.title": "Политика конфиденциальности",
         "pages.privacy.lead": (
             "Текст политики ещё не подготовлен. Его нужно согласовать до начала "
@@ -80,6 +102,28 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.landing.privacy": "Privacy policy",
         "pages.landing.offer": "Offer",
         "pages.landing.guide": "API error format",
+        "pages.landing.help": "Help",
+        "pages.theme.label": "Theme",
+        "pages.theme.blueprint": "Blueprint",
+        "pages.theme.paper": "Light sheet",
+        "pages.theme.scan": "Flat scan mode",
+        "pages.help.title": "Help",
+        "pages.help.lead": "Short notes for the warnings. This is not a legal text.",
+        "pages.help.scanTitle": "Scans poorly",
+        "pages.help.scanBody": (
+            "A warning is always an icon plus words. Color is not enough. "
+            "Flat mode removes effects and keeps a dark mark on a light field."
+        ),
+        "pages.help.dynamicTitle": "Dynamic code",
+        "pages.help.dynamicBody": (
+            "A dynamic address can be changed after printing. The printed picture "
+            "then no longer leads where it led on the day it was printed."
+        ),
+        "pages.help.honestTitle": "What this service does not do",
+        "pages.help.honestBody": (
+            "The service does not issue an SBP identifier and does not dress marks "
+            "up to look like Chestny ZNAK, the tax service, or Gosuslugi."
+        ),
         "pages.privacy.title": "Privacy policy",
         "pages.privacy.lead": (
             "The policy text is not written yet. It has to be agreed before any personal "

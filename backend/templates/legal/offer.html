@@ -5,8 +5,11 @@
   <meta name="description" content="{% t 'pages.offer.lead' %}" />
 {% endblock %}
 {% block content %}
+  <article class="sheet">
   <h1>{% t 'pages.offer.title' %}</h1>
   <p>{% t 'pages.meta.notLegal' %}</p>
   <p>{% t 'pages.offer.lead' %}</p>
   <p>{% t 'pages.offer.body' %}</p>
+  <p><a href="{% url 'help' %}">{% t 'pages.landing.help' %}</a></p>
+  </article>
 {% endblock %}

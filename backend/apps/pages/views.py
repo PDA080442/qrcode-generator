@@ -14,7 +14,7 @@ from django.urls import reverse
 from infrastructure.errors import error_response
 from infrastructure.metrics import render as render_metrics
 
-INDEXABLE_URLS = ("landing", "privacy", "offer")
+INDEXABLE_URLS = ("landing", "privacy", "offer", "help")
 
 
 def public_base(request) -> str:
@@ -33,6 +33,10 @@ def privacy(request):
 
 def offer(request):
     return render(request, "legal/offer.html")
+
+
+def help_page(request):
+    return render(request, "help.html")
 
 
 def api_guide(request):

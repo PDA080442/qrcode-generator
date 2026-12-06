@@ -51,6 +51,7 @@ def test_robots_and_sitemap_skip_the_app():
     assert "http://testserver/" in sitemap
     assert "/legal/privacy/" in sitemap
     assert "/legal/offer/" in sitemap
+    assert "/help/" in sitemap
     assert "/app/" not in sitemap
     assert "/r/" not in sitemap
 
@@ -64,6 +65,22 @@ def test_html_404_is_noindex_and_api_404_is_json():
     api = Client().get("/api/does-not-exist")
     assert api.status_code == 404
     assert api.json()["code"] == "not_found"
+
+
+@pytest.mark.django_db
+def test_help_page_and_open_graph_image():
+    page = Client().get("/help/")
+    assert page.status_code == 200
+    text = page.content.decode()
+    assert "не выдаёт идентификатор СБП" in text
+    assert 'id="scan"' in text
+    assert 'property="og:image"' in text
+    assert "og.png" in text
+    landing = Client().get("/")
+    assert 'property="og:image"' in landing.content.decode()
+    assert "og.png" in landing.content.decode()
+    image = (ROOT / "backend" / "static" / "og.png").read_bytes()
+    assert image.startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_templates_keep_copy_in_the_dictionary():

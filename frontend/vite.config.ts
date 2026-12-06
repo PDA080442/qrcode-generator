@@ -1,6 +1,11 @@
 import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+
+const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
+const staticRoot = path.resolve(frontendRoot, "../backend/static");
 
 const DJANGO_ORIGIN = "http://127.0.0.1:8000";
 
@@ -44,6 +49,10 @@ export default defineConfig({
   plugins: [react(), proxySiteRoot()],
   server: {
     port: 5173,
+    fs: {
+      // Shared fonts live in backend/static, outside this package.
+      allow: [frontendRoot, staticRoot],
+    },
     proxy: {
       "/healthz": DJANGO_ORIGIN,
       "/api": DJANGO_ORIGIN,
@@ -51,6 +60,7 @@ export default defineConfig({
       "/robots.txt": DJANGO_ORIGIN,
       "/sitemap.xml": DJANGO_ORIGIN,
       "/static": DJANGO_ORIGIN,
+      "/help": DJANGO_ORIGIN,
       "/r": DJANGO_ORIGIN,
     },
   },

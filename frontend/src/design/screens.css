@@ -1,0 +1,128 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-bar,
+.screen {
+  width: min(72rem, 100%);
+  margin: 0 auto;
+  padding: var(--space-4);
+  box-sizing: border-box;
+}
+
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.app-nav a {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.app-nav a[aria-current="page"] {
+  border-color: var(--color-line);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stage {
+  position: static;
+  border: 1px solid var(--color-line);
+  background: var(--color-qr-paper);
+  color: var(--color-qr-ink);
+  min-height: 12rem;
+  padding: var(--space-3);
+}
+
+.stage .hint {
+  color: var(--color-qr-ink);
+}
+
+.stage-canvas,
+.stage-sheet {
+  width: 100%;
+  height: 16rem;
+  display: block;
+}
+
+.stage-sheet {
+  background:
+    linear-gradient(var(--color-line), var(--color-line)) 12% 50% / 70% 1px
+      no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) 18% 20% / 1px 60%
+      no-repeat,
+    var(--color-qr-paper);
+}
+
+[data-theme="scan"] .stage-sheet {
+  background: var(--color-qr-paper);
+  border: 2px solid var(--color-qr-ink);
+}
+
+.callouts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.chart-frame {
+  height: 12rem;
+  border: 1px solid var(--color-line);
+  background:
+    linear-gradient(var(--color-line), var(--color-line)) left 12% bottom 18% /
+      1px 70% no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) left 12% bottom 18% /
+      76% 1px no-repeat;
+}
+
+.builder-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 600px) {
+  .app-bar,
+  .screen {
+    padding: var(--space-3);
+  }
+
+  .stage-canvas,
+  .stage-sheet {
+    height: 12rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .editor-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .callouts {
+    grid-template-columns: 1fr 1fr;
+  }
+}

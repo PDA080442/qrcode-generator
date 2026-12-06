@@ -6,15 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}{% t 'pages.landing.title' %}{% endblock %}</title>
     {% block meta %}{% endblock %}
+    <meta property="og:title" content="{% t 'pages.landing.title' %}" />
+    <meta property="og:description" content="{% t 'pages.landing.description' %}" />
+    <meta property="og:image" content="{{ og_image }}" />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="{% static 'blueprint.css' %}" />
+    <link rel="stylesheet" href="{% static 'fonts.css' %}" />
     <link rel="stylesheet" href="{% static 'site.css' %}" />
+    <script src="{% static 'theme.js' %}"></script>
   </head>
   <body>
     <header>
-      <a href="{% url 'landing' %}">{% t 'pages.landing.heading' %}</a>
+      <a class="brand" href="{% url 'landing' %}">{% t 'pages.landing.heading' %}</a>
       <nav>
-        <a href="?lang=ru" hreflang="ru" lang="ru">{% t 'pages.language.ru' %}</a>
-        <a href="?lang=en" hreflang="en" lang="en">{% t 'pages.language.en' %}</a>
+        <a class="nav-link" href="?lang=ru" hreflang="ru" lang="ru">{% t 'pages.language.ru' %}</a>
+        <a class="nav-link" href="?lang=en" hreflang="en" lang="en">{% t 'pages.language.en' %}</a>
+        <a class="nav-link" href="{% url 'help' %}">{% t 'pages.landing.help' %}</a>
       </nav>
+      <div class="theme-switch" role="group" aria-label="{% t 'pages.theme.label' %}">
+        <button type="button" data-set-theme="blueprint">{% t 'pages.theme.blueprint' %}</button>
+        <button type="button" data-set-theme="paper">{% t 'pages.theme.paper' %}</button>
+        <button type="button" data-set-theme="scan">{% t 'pages.theme.scan' %}</button>
+      </div>
     </header>
     <main>
       {% block content %}{% endblock %}

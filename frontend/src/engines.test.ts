@@ -10,9 +10,16 @@ describe("engine loading", () => {
       new URL("./engines/load.ts", import.meta.url),
       "utf8",
     );
+    const screens = readFileSync(
+      new URL("./design/screens.tsx", import.meta.url),
+      "utf8",
+    );
     assert.equal(main.includes("engines/three"), false);
     assert.equal(main.includes("engines/pixi"), false);
     assert.equal(app.includes('from "./engines/three"'), false);
+    assert.equal(screens.includes('from "three"'), false);
+    assert.equal(screens.includes('from "pixi.js"'), false);
+    assert.match(screens, /from "\.\.\/engines\/load"/);
     assert.match(loader, /import\(\s*["']\.\/three["']\s*\)/);
     assert.match(loader, /import\(\s*["']\.\/pixi["']\s*\)/);
   });

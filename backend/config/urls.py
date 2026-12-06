@@ -21,6 +21,7 @@ urlpatterns = [
     path("", pages.landing, name="landing"),
     path("legal/privacy/", pages.privacy, name="privacy"),
     path("legal/offer/", pages.offer, name="offer"),
+    path("help/", pages.help_page, name="help"),
     path("api/v1/guide/", pages.api_guide, name="api-guide"),
     path("api/v1/", api.urls),
     path("r/<str:key>", redirect_reserved, name="redirect-reserved"),
