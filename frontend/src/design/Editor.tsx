@@ -27,6 +27,7 @@ import {
   WifiCard,
   flatMarkup,
 } from "./lab-ui";
+import { StudioPanel } from "./StudioPanel";
 import {
   Button,
   NoticeBanner,
@@ -650,6 +651,7 @@ export function EditorScreen() {
             <div className="stage-sheet" />
           )}
         </figure>
+        <StudioPanel matrix={matrix} logoScale={logoScale} />
         {report ? (
           <p className="stamp">
             {t("lab.recommended")}: {report.recommendedSideMm}.{" "}

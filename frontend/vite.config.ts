@@ -71,14 +71,28 @@ export default defineConfig({
     },
   },
   build: {
+    modulePreload: {
+      resolveDependencies(_filename, deps) {
+        return deps.filter((dep) => !dep.includes("engine-"));
+      },
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {
           const normalized = id.split("\\").join("/");
-          if (normalized.includes("/src/engines/three")) {
+          if (
+            normalized.includes("commonjsHelpers") ||
+            normalized.includes("preload-helper")
+          ) {
+            return "runtime";
+          }
+          if (normalized.includes("/node_modules/three/")) {
             return "engine-three";
           }
-          if (normalized.includes("/src/engines/pixi")) {
+          if (
+            normalized.includes("/node_modules/pixi.js/") ||
+            normalized.includes("/node_modules/@pixi/")
+          ) {
             return "engine-pixi";
           }
         },

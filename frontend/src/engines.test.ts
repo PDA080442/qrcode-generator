@@ -22,5 +22,19 @@ describe("engine loading", () => {
     assert.equal(screens.includes("engines/load"), false);
     assert.match(loader, /import\(\s*["']\.\/three["']\s*\)/);
     assert.match(loader, /import\(\s*["']\.\/pixi["']\s*\)/);
+    const editor = readFileSync(
+      new URL("./design/Editor.tsx", import.meta.url),
+      "utf8",
+    );
+    const panel = readFileSync(
+      new URL("./design/StudioPanel.tsx", import.meta.url),
+      "utf8",
+    );
+    for (const source of [editor, panel]) {
+      assert.equal(source.includes('from "three"'), false);
+      assert.equal(source.includes('from "pixi.js"'), false);
+    }
+    assert.equal(editor.includes("engines/load"), false);
+    assert.match(panel, /from "\.\.\/engines\/load"/);
   });
 });

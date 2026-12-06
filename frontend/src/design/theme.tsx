@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { resolveQuality } from "../engines/quality";
 import {
   DEFAULT_THEME,
   MOTION_STORAGE_KEY,
@@ -45,10 +46,16 @@ function readMotion(): MotionName {
 
 function readQuality(): QualityName {
   const saved = window.localStorage.getItem(QUALITY_STORAGE_KEY);
-  if (saved === "low" || saved === "medium" || saved === "high") {
-    return saved;
-  }
-  return window.matchMedia("(max-width: 600px)").matches ? "low" : "medium";
+  const chosen =
+    saved === "low" || saved === "medium" || saved === "high" ? saved : null;
+  const memory = (navigator as Navigator & { deviceMemory?: number })
+    .deviceMemory;
+  return resolveQuality({
+    saved: chosen,
+    narrow: window.matchMedia("(max-width: 600px)").matches,
+    cores: navigator.hardwareConcurrency || 8,
+    memory: typeof memory === "number" ? memory : null,
+  });
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

@@ -171,6 +171,34 @@
   gap: var(--space-3);
 }
 
+.studio-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.studio-panel .field,
+.studio-panel select,
+.studio-panel input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.studio-panel select,
+.studio-panel input[type="range"] {
+  width: 100%;
+}
+
+.studio-canvas,
+.anatomy-map {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 16rem;
+  background: var(--color-qr-paper);
+}
+
 @media (max-width: 600px) {
   .app-bar,
   .screen {
@@ -178,7 +206,9 @@
   }
 
   .stage-canvas,
-  .stage-sheet {
+  .stage-sheet,
+  .studio-canvas,
+  .anatomy-map {
     height: 12rem;
   }
 }

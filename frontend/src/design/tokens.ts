@@ -94,8 +94,10 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
 ];
 
 /**
- * Renderer knobs. OD-18 has no numeric frame budget, so no frames-per-second cap is stored.
- * pixelRatio is a provisional canvas setting, not a published performance claim.
+ * Renderer knobs. OD-18 still has no approved frame budget.
+ * A provisional cap lives in shared/qr-provisional.json as studioFpsCap.
+ * It is a guard for the spatial view, not a published performance claim.
+ * pixelRatio is a provisional canvas setting.
  */
 export const QUALITY_SETTINGS: Record<
   QualityName,

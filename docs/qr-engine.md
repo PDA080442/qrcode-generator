@@ -33,4 +33,4 @@ PNG, JPG, SVG, PDF, WebP, EPS, GIF и ZIP. В ZIP лежат файлы одно
 
 ## Сборка редактора
 
-`frontend/src/engines/load.ts` по-прежнему содержит `import("./three")` и `import("./pixi")`. Редактор эти функции не вызывает. Проверка `npm run check:chunks` следит, чтобы маркеры не попали в начальный файл, и сравнивает его gzip с `editorEntryGzipBudget`.
+`frontend/src/engines/load.ts` по-прежнему содержит `import("./three")` и `import("./pixi")`. Страница редактора вызывает объёмный вид только оттуда и только после выбора режима. Проверка `npm run check:chunks` следит, чтобы маркеры не попали в начальный файл, сравнивает его gzip с `editorEntryGzipBudget` и печатает размер остальных чанков.

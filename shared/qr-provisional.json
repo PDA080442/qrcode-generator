@@ -31,5 +31,19 @@
   },
   "previewPixels": 512,
   "editorEntryGzipBudget": 220000,
+  "studioFpsCap": 30,
+  "editorInteractiveMs": 2000,
+  "studioAngleMax": 45,
+  "studioDistanceMin": 0.6,
+  "studioDistanceMax": 2.2,
+  "studioDeviceScale": 1,
+  "studioDeviceOffset": 0,
+  "studioInstanceCap": 1800,
+  "eccRecoverRatio": {
+    "L": 0.07,
+    "M": 0.15,
+    "Q": 0.25,
+    "H": 0.3
+  },
   "paymentHost": "qr.nspk.ru"
 }
