@@ -7,16 +7,19 @@ Django REST framework stays local. This is not a locked decision.
 
 from __future__ import annotations
 
+import json
 import logging
 
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from ninja import NinjaAPI, Schema
 from ninja.errors import HttpError, ValidationError
 
 from infrastructure.errors import error_response
 from infrastructure.metrics import increment
 from infrastructure.middleware import log_path
+from infrastructure.queue import queue_from_settings
+from infrastructure.tasks import pop_render
 
 logger = logging.getLogger("qr.api")
 
@@ -77,3 +80,41 @@ def on_unexpected(request, exc: Exception):
 @api.get("/meta", response=MetaOut, tags=["service"])
 def meta(request):
     return {"version": settings.APP_VERSION, "build": settings.BUILD_NUMBER}
+
+
+class RenderIn(Schema):
+    kind: str
+    fields: dict | None = None
+    ecc: str | None = None
+    format: str = "svg"
+    style: dict | None = None
+    pixels: int = 512
+
+
+@api.post("/render")
+def render_code(request, body: RenderIn):
+    spec = {
+        "kind": body.kind,
+        "fields": body.fields or {},
+        "ecc": body.ecc,
+        "format": body.format,
+        "style": body.style or {},
+        "pixels": body.pixels,
+    }
+    try:
+        queue = queue_from_settings()
+        job_id = queue.enqueue("render_static", spec)
+    except ValueError as exc:
+        code = exc.args[0] if exc.args else "invalid"
+        return error_response(request, 422, fields={"request": str(code)})
+    if queue.backend_name != "inline":
+        return HttpResponse(
+            json.dumps({"job_id": job_id, "status": "queued"}),
+            status=202,
+            content_type="application/json",
+        )
+    found = pop_render(job_id)
+    if found is None:
+        return error_response(request, 500)
+    data, content_type = found
+    return HttpResponse(data, content_type=content_type)

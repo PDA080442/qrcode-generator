@@ -31,3 +31,10 @@ def aggregate_analytics(payload: dict) -> None:
     from infrastructure.tasks import run_stub
 
     run_stub("aggregate_analytics", payload)
+
+
+@app.task(name="render_static")
+def render_static(payload: dict) -> str:
+    from infrastructure.tasks import render_static as run_render
+
+    return run_render(payload)

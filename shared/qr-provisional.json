@@ -1,0 +1,12 @@
+{
+  "defaultEcc": "M",
+  "eccWhenLogo": "H",
+  "quietModules": 4,
+  "logoFromUrl": false,
+  "extraSymbols": false,
+  "logoWarnRatio": 0.15,
+  "contrastWarn": 3.0,
+  "previewPixels": 512,
+  "editorEntryGzipBudget": 220000,
+  "paymentHost": "qr.nspk.ru"
+}

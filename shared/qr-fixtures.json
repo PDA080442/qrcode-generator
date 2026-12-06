@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "name": "short-url",
+      "text": "https://example.com",
+      "ecc": "M",
+      "version": 2,
+      "mask": 1,
+      "size": 33,
+      "usedBits": 164,
+      "capacityBits": 224,
+      "sha256": "e2ef691e1cd542ad90f008b6d281a5b072b4d2c5ab86645b8e750e0fff61ae12"
+    },
+    {
+      "name": "long-url",
+      "text": "https://example.com/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/path/end",
+      "ecc": "M",
+      "version": 11,
+      "mask": 1,
+      "size": 69,
+      "usedBits": 1804,
+      "capacityBits": 2032,
+      "sha256": "d941923d0a13411e183a906ca1630c10d169c15ad8887dbc78c9c35e8e53b67d"
+    },
+    {
+      "name": "cyrillic",
+      "text": "Съешь ещё этих мягких французских булок, да выпей чаю",
+      "ecc": "M",
+      "version": 6,
+      "mask": 2,
+      "size": 49,
+      "usedBits": 788,
+      "capacityBits": 864,
+      "sha256": "ba12a2f66f3e920679d91666da23dbe70117a5da85eccae6698771107b7d203d"
+    },
+    {
+      "name": "wifi",
+      "text": "WIFI:T:WPA;S:a\\;b\\,c\\:d;P:p\\\"q\\\\r;H:false;;",
+      "ecc": "M",
+      "version": 4,
+      "mask": 5,
+      "size": 41,
+      "usedBits": 356,
+      "capacityBits": 512,
+      "sha256": "21ce924dbe7aa960ccd93a3db1461e84193ebf326d7f15b3b56a81fd5871484e"
+    },
+    {
+      "name": "vcard",
+      "text": "BEGIN:VCARD\nVERSION:3.0\nN:Иван Иванов\nFN:Иван Иванов\nORG:Чертёж\nTITLE:Инженер\nNOTE:Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка Очень длинная заметка\nTEL:+79991234567\nEMAIL:ivan@example.com\nURL:https://example.ru\nADR:Москва\\, ул. Пример\\, 1\nEND:VCARD",
+      "ecc": "M",
+      "version": 22,
+      "mask": 0,
+      "size": 113,
+      "usedBits": 5796,
+      "capacityBits": 6256,
+      "sha256": "8f2b32b11a692d287ac741f9cb79197b4601390fc3082e949558c93f6c413ab0"
+    },
+    {
+      "name": "high",
+      "text": "https://example.com/logo",
+      "ecc": "H",
+      "version": 3,
+      "mask": 2,
+      "size": 37,
+      "usedBits": 204,
+      "capacityBits": 208,
+      "sha256": "2d581a24afa5790c1d0e6b4a20df4cad543f8659bba07871cfbc187791fe0952"
+    }
+  ]
+}

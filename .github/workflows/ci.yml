@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: PostgreSQL client tools
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client libzbar0
       - name: Install
         run: pip install -r backend/requirements-dev.txt
       - name: Ruff

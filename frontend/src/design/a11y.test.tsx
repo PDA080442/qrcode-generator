@@ -75,7 +75,7 @@ describe("interface accessibility", () => {
     const download = screen.getByRole("button", {
       name: "Скачать плоский код для печати",
     });
-    const stage = screen.getByRole("figure", { name: /Схема листа/ });
+    const stage = screen.getByRole("figure", { name: /Предпросмотр кода/ });
     assert.ok(
       download.compareDocumentPosition(stage) &
         Node.DOCUMENT_POSITION_FOLLOWING,

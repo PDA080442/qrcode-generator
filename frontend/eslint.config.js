@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 import qrI18n from "./eslint-rules/no-hardcoded-ui-string.js";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**"] },
+  { ignores: ["dist/**", "node_modules/**", "src/qr/vendor/**"] },
   {
     files: ["scripts/**/*.mjs", "eslint.config.js", "eslint-rules/**/*.js"],
     languageOptions: {

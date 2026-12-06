@@ -189,6 +189,10 @@ td {
   color: var(--color-marker-ink);
 }
 
+.switch[aria-checked="true"] .hint {
+  color: var(--color-marker-ink);
+}
+
 .help-pop {
   border-left: 3px solid var(--color-line);
   padding-left: var(--space-3);

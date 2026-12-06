@@ -1,12 +1,15 @@
-"""Queue stubs. They record that work was requested and do not log the payload."""
+"""Queue stubs and the static render task. Payloads are not written to the log."""
 
 from __future__ import annotations
 
 import logging
+import uuid
 
 logger = logging.getLogger("qr.tasks")
 
 STUB_TASK_NAMES = ("render_pdf_eps", "send_email", "aggregate_analytics")
+RENDER_TASK = "render_static"
+_RESULTS: dict[str, tuple[bytes, str]] = {}
 
 
 def run_stub(task_name: str, payload: dict) -> None:
@@ -41,3 +44,23 @@ STUB_TASKS = {
     "send_email": send_email,
     "aggregate_analytics": aggregate_analytics,
 }
+
+
+def render_static(payload: dict) -> str:
+    from apps.codes.render import render_request
+
+    data, content_type = render_request(payload)
+    job_id = uuid.uuid4().hex
+    _RESULTS[job_id] = (data, content_type)
+    logger.info(
+        "render_task",
+        extra={"event": "render_task", "task": RENDER_TASK, "has_input": bool(payload)},
+    )
+    return job_id
+
+
+def pop_render(job_id: str) -> tuple[bytes, str] | None:
+    return _RESULTS.pop(job_id, None)
+
+
+REAL_TASKS = {RENDER_TASK: render_static}

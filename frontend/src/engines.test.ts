@@ -19,7 +19,7 @@ describe("engine loading", () => {
     assert.equal(app.includes('from "./engines/three"'), false);
     assert.equal(screens.includes('from "three"'), false);
     assert.equal(screens.includes('from "pixi.js"'), false);
-    assert.match(screens, /from "\.\.\/engines\/load"/);
+    assert.equal(screens.includes("engines/load"), false);
     assert.match(loader, /import\(\s*["']\.\/three["']\s*\)/);
     assert.match(loader, /import\(\s*["']\.\/pixi["']\s*\)/);
   });

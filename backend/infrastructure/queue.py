@@ -9,13 +9,16 @@ from __future__ import annotations
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-from infrastructure.tasks import STUB_TASKS
+from infrastructure.tasks import REAL_TASKS, STUB_TASKS
 
 
 class InlineQueue:
     backend_name = "inline"
 
     def enqueue(self, task_name: str, payload: dict) -> str:
+        real = REAL_TASKS.get(task_name)
+        if real is not None:
+            return real(payload)
         task = STUB_TASKS.get(task_name)
         if task is None:
             raise ValueError("unknown task")
@@ -32,7 +35,7 @@ class CeleryQueue:
         self._broker_url = broker_url
 
     def enqueue(self, task_name: str, payload: dict) -> str:
-        if task_name not in STUB_TASKS:
+        if task_name not in STUB_TASKS and task_name not in REAL_TASKS:
             raise ValueError("unknown task")
         from infrastructure.celery_app import app
 
