@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.guide.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.guide.title' %}</h1>
+  <p>{% t 'pages.guide.lead' %}</p>
+  <p>{% t 'pages.guide.fields' %}</p>
+  <p><a href="/api/v1/openapi.json">{% t 'pages.guide.schema' %}</a></p>
+{% endblock %}

@@ -1,0 +1,72 @@
+import http from "node:http";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+
+const DJANGO_ORIGIN = "http://127.0.0.1:8000";
+
+function proxySiteRoot(): Plugin {
+  return {
+    name: "proxy-site-root",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? "";
+        if (!(url === "/" || url.startsWith("/?"))) {
+          next();
+          return;
+        }
+        const proxied = http.request(
+          {
+            hostname: "127.0.0.1",
+            port: 8000,
+            path: url,
+            method: req.method,
+            headers: { ...req.headers, host: "127.0.0.1:8000" },
+          },
+          (upstream) => {
+            res.writeHead(upstream.statusCode ?? 502, upstream.headers);
+            upstream.pipe(res);
+          },
+        );
+        proxied.on("error", () => {
+          if (!res.headersSent) {
+            res.statusCode = 502;
+          }
+          res.end();
+        });
+        req.pipe(proxied);
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  base: "/app/",
+  plugins: [react(), proxySiteRoot()],
+  server: {
+    port: 5173,
+    proxy: {
+      "/healthz": DJANGO_ORIGIN,
+      "/api": DJANGO_ORIGIN,
+      "/legal": DJANGO_ORIGIN,
+      "/robots.txt": DJANGO_ORIGIN,
+      "/sitemap.xml": DJANGO_ORIGIN,
+      "/static": DJANGO_ORIGIN,
+      "/r": DJANGO_ORIGIN,
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.split("\\").join("/");
+          if (normalized.includes("/src/engines/three")) {
+            return "engine-three";
+          }
+          if (normalized.includes("/src/engines/pixi")) {
+            return "engine-pixi";
+          }
+        },
+      },
+    },
+  },
+});

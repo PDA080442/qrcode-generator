@@ -1,0 +1,232 @@
+"""Environment-only settings.
+
+Nothing here pins a public domain, a cloud vendor, or an open product decision.
+See docs/provisional-decisions.md.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+from infrastructure.logging import build_logging_config
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+if "pytest" in sys.modules:
+    os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-a-secret")
+    os.environ.setdefault("DJANGO_ENV", "test")
+    os.environ.setdefault("DJANGO_DEBUG", "false")
+    os.environ.setdefault("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
+    os.environ.setdefault("POSTGRES_DB", "qr")
+    os.environ.setdefault("POSTGRES_USER", "qr")
+    os.environ.setdefault("POSTGRES_PASSWORD", "qr")
+    os.environ.setdefault("POSTGRES_HOST", "127.0.0.1")
+    os.environ.setdefault("POSTGRES_PORT", "5432")
+    os.environ.setdefault("RATELIMIT_RULES", "{}")
+    os.environ.setdefault("RATELIMIT_BACKEND", "memory")
+    os.environ.setdefault("STORAGE_BACKEND", "local")
+    os.environ.setdefault("QUEUE_BACKEND", "inline")
+    os.environ.setdefault("TRUST_PROXY", "false")
+    os.environ.setdefault("ENABLE_HSTS", "false")
+
+
+def _flag(name: str, default: str = "false") -> bool:
+    return os.environ.get(name, default).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _required(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise ImproperlyConfigured(f"{name} is required")
+    return value
+
+
+def _csv(name: str) -> list[str]:
+    return [item.strip() for item in os.environ.get(name, "").split(",") if item.strip()]
+
+
+def _read_version() -> str:
+    override = os.environ.get("APP_VERSION", "").strip()
+    if override:
+        return override
+    for candidate in (BASE_DIR / "VERSION", BASE_DIR.parent / "VERSION"):
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8").strip()
+    return "0.0.0"
+
+
+DJANGO_ENV = os.environ.get("DJANGO_ENV", "local").strip().lower()
+DEBUG = _flag("DJANGO_DEBUG", "false")
+SECRET_KEY = _required("DJANGO_SECRET_KEY")
+ALLOWED_HOSTS = _csv("ALLOWED_HOSTS")
+
+if not ALLOWED_HOSTS or ALLOWED_HOSTS == ["*"]:
+    raise ImproperlyConfigured("ALLOWED_HOSTS must list explicit hosts")
+
+if DJANGO_ENV == "production":
+    if DEBUG:
+        raise ImproperlyConfigured("DJANGO_DEBUG must be false when DJANGO_ENV=production")
+    if len(SECRET_KEY) < 32 or SECRET_KEY.startswith("test-"):
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY is not acceptable for production")
+
+APP_VERSION = _read_version()
+BUILD_NUMBER = os.environ.get("BUILD_NUMBER", "0").strip() or "0"
+PROJECT_CONTACT_EMAIL = os.environ.get("PROJECT_CONTACT_EMAIL", "").strip()
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "corsheaders",
+    "apps.accounts",
+    "apps.codes",
+    "apps.redirect",
+    "apps.analytics",
+    "apps.orgs",
+    "apps.api",
+    "apps.pages",
+]
+
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "infrastructure.middleware.CharsetHeaderMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "infrastructure.middleware.RequestIdMiddleware",
+    "infrastructure.middleware.LocalePreferenceMiddleware",
+    "infrastructure.middleware.SecurityHeadersMiddleware",
+    "infrastructure.middleware.RateLimitMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "infrastructure.middleware.ErrorHookMiddleware",
+    "infrastructure.middleware.AccessLogMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "apps.pages.context.pages",
+            ],
+        },
+    }
+]
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _required("POSTGRES_DB"),
+        "USER": _required("POSTGRES_USER"),
+        "PASSWORD": _required("POSTGRES_PASSWORD"),
+        "HOST": _required("POSTGRES_HOST"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5432").strip() or "5432",
+        "CONN_MAX_AGE": 0
+        if DJANGO_ENV == "test"
+        else int(os.environ.get("POSTGRES_CONN_MAX_AGE", "60")),
+    }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "ru"
+LANGUAGES = [("ru", "Русский"), ("en", "English")]
+TIME_ZONE = os.environ.get("TIME_ZONE", "UTC").strip() or "UTC"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+if DJANGO_ENV in {"local", "test"}:
+    STATIC_ROOT.mkdir(parents=True, exist_ok=True)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DJANGO_ENV in {"local", "test"}
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
+WHITENOISE_USE_FINDERS = DJANGO_ENV in {"local", "test"}
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+TRUST_PROXY = _flag("TRUST_PROXY", "false")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if TRUST_PROXY else None
+SECURE_SSL_REDIRECT = False
+SECURE_CONTENT_TYPE_NOSNIFF = True
+REFERRER_POLICY = os.environ.get("REFERRER_POLICY", "strict-origin-when-cross-origin").strip()
+SECURE_REFERRER_POLICY = REFERRER_POLICY
+X_FRAME_OPTIONS = "DENY"
+ENABLE_HSTS = _flag("ENABLE_HSTS", "false")
+HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "31536000"))
+SESSION_COOKIE_SECURE = _flag("SESSION_COOKIE_SECURE", "false")
+CSRF_COOKIE_SECURE = _flag("CSRF_COOKIE_SECURE", "false")
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_HTTPONLY = True
+CSRF_TRUSTED_ORIGINS = _csv("CSRF_TRUSTED_ORIGINS")
+
+CORS_ALLOWED_ORIGINS = _csv("CORS_ALLOWED_ORIGINS")
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = bool(CORS_ALLOWED_ORIGINS)
+
+CONTENT_SECURITY_POLICY = os.environ.get(
+    "CONTENT_SECURITY_POLICY",
+    "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; "
+    "img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'",
+).strip()
+EMBED_FRAME_PATHS = tuple(_csv("EMBED_FRAME_PATHS"))
+FRAME_ANCESTORS = os.environ.get("FRAME_ANCESTORS", "'none'").strip() or "'none'"
+
+STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local").strip().lower()
+STORAGE_LOCAL_ROOT = os.environ.get("STORAGE_LOCAL_ROOT", str(BASE_DIR / "var" / "storage"))
+S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL", "").strip()
+S3_BUCKET = os.environ.get("S3_BUCKET", "").strip()
+S3_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID", "").strip()
+S3_SECRET_ACCESS_KEY = os.environ.get("S3_SECRET_ACCESS_KEY", "").strip()
+S3_REGION = os.environ.get("S3_REGION", "").strip()
+
+QUEUE_BACKEND = os.environ.get("QUEUE_BACKEND", "inline").strip().lower()
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
+CELERY_RESULT_BACKEND = None
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+
+RATELIMIT_BACKEND = os.environ.get("RATELIMIT_BACKEND", "memory").strip().lower()
+RATELIMIT_RULES = os.environ.get("RATELIMIT_RULES", "{}").strip() or "{}"
+REDIS_URL = os.environ.get("REDIS_URL", "").strip()
+
+FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist")))
+
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").strip().upper()
+LOG_DIR = os.environ.get("LOG_DIR", "").strip()
+LOG_MAX_BYTES = int(os.environ.get("LOG_MAX_BYTES", str(10 * 1024 * 1024)))
+LOG_BACKUP_COUNT = int(os.environ.get("LOG_BACKUP_COUNT", "5"))
+LOGGING = build_logging_config(LOG_DIR, LOG_LEVEL, LOG_MAX_BYTES, LOG_BACKUP_COUNT)

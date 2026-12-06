@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "vitest";
+
+describe("engine loading", () => {
+  it("imports Three and Pixi only through dynamic import()", () => {
+    const main = readFileSync(new URL("./main.tsx", import.meta.url), "utf8");
+    const app = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
+    const loader = readFileSync(
+      new URL("./engines/load.ts", import.meta.url),
+      "utf8",
+    );
+    assert.equal(main.includes("engines/three"), false);
+    assert.equal(main.includes("engines/pixi"), false);
+    assert.equal(app.includes('from "./engines/three"'), false);
+    assert.match(loader, /import\(\s*["']\.\/three["']\s*\)/);
+    assert.match(loader, /import\(\s*["']\.\/pixi["']\s*\)/);
+  });
+});

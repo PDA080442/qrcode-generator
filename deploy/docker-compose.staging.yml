@@ -1,0 +1,14 @@
+services:
+  backend:
+    environment:
+      DJANGO_ENV: staging
+      DJANGO_DEBUG: "false"
+      ENABLE_HSTS: "false"
+  nginx:
+    environment:
+      TLS_MODE: ${TLS_MODE:-off}
+      WWW_REDIRECT: ${WWW_REDIRECT:-false}
+      ENABLE_HSTS: "false"
+    ports: !override
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"

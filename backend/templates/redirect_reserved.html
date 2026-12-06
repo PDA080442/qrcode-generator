@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.redirect.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.redirect.title' %}</h1>
+  <p>{% t 'pages.redirect.body' %}</p>
+{% endblock %}

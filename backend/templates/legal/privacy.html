@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.privacy.title' %}{% endblock %}
+{% block meta %}
+  <meta name="description" content="{% t 'pages.privacy.lead' %}" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.privacy.title' %}</h1>
+  <p>{% t 'pages.meta.notLegal' %}</p>
+  <p>{% t 'pages.privacy.lead' %}</p>
+  <p>{% t 'pages.privacy.body' %}</p>
+{% endblock %}

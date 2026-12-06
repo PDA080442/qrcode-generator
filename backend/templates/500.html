@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'errors.internal' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'errors.internal' %}</h1>
+{% endblock %}

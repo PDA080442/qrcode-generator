@@ -1,0 +1,89 @@
+import re
+from pathlib import Path
+
+import pytest
+from django.test import Client
+
+ROOT = Path(__file__).resolve().parents[2]
+TEMPLATES = ROOT / "backend" / "templates"
+CYRILLIC = re.compile(r"[А-Яа-яЁё]")
+TAG = re.compile(r"""\{%\s*t\s+(['"])([^'"]+)\1""")
+
+
+@pytest.mark.django_db
+def test_indexable_pages_and_english_switch():
+    client = Client()
+    landing = client.get("/")
+    assert landing.status_code == 200
+    text = landing.content.decode()
+    assert "каркас будущего сервиса" in text
+    assert "X-Robots-Tag" not in landing
+    english = client.get("/?lang=en")
+    english_text = english.content.decode()
+    assert "service skeleton" in english_text
+    assert "каркас будущего сервиса" not in english_text
+    fresh = Client()
+    assert fresh.get("/legal/privacy/").status_code == 200
+    assert fresh.get("/legal/offer/").status_code == 200
+    assert "не является юридическим документом" in fresh.get("/legal/privacy/").content.decode()
+
+
+@pytest.mark.django_db
+def test_language_cookie_overrides_the_browser_language():
+    client = Client()
+    chosen = client.get("/?lang=ru", HTTP_ACCEPT_LANGUAGE="en")
+    assert chosen.cookies["qr_lang"].value == "ru"
+    assert "каркас будущего сервиса" in chosen.content.decode()
+    stayed = client.get("/legal/privacy/", HTTP_ACCEPT_LANGUAGE="en")
+    assert "не является юридическим документом" in stayed.content.decode()
+
+
+@pytest.mark.django_db
+def test_robots_and_sitemap_skip_the_app():
+    client = Client()
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    body = robots.content.decode()
+    assert "Disallow: /app/" in body
+    assert "Disallow: /r/" in body
+    assert "Sitemap: http://testserver/sitemap.xml" in body
+    sitemap = client.get("/sitemap.xml").content.decode()
+    assert "http://testserver/" in sitemap
+    assert "/legal/privacy/" in sitemap
+    assert "/legal/offer/" in sitemap
+    assert "/app/" not in sitemap
+    assert "/r/" not in sitemap
+
+
+@pytest.mark.django_db
+def test_html_404_is_noindex_and_api_404_is_json():
+    missing = Client().get("/missing-page")
+    assert missing.status_code == 404
+    assert missing["X-Robots-Tag"] == "noindex, nofollow"
+    assert "Страница не найдена" in missing.content.decode()
+    api = Client().get("/api/does-not-exist")
+    assert api.status_code == 404
+    assert api.json()["code"] == "not_found"
+
+
+def test_templates_keep_copy_in_the_dictionary():
+    from infrastructure.messages import MESSAGES
+
+    for path in TEMPLATES.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        assert CYRILLIC.search(text) is None, path.name
+        for match in TAG.finditer(text):
+            key = match.group(2)
+            assert key in MESSAGES["ru"]
+            assert key in MESSAGES["en"]
+
+
+@pytest.mark.django_db
+def test_contact_comes_from_configuration():
+    from django.test import override_settings
+
+    missing = Client().get("/")
+    assert "Контакт проекта не задан" in missing.content.decode()
+    with override_settings(PROJECT_CONTACT_EMAIL="owner@example.invalid"):
+        present = Client().get("/")
+    assert "owner@example.invalid" in present.content.decode()
