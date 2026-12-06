@@ -229,7 +229,27 @@ def store(event: dict) -> bool:
     except IntegrityError:
         return False
     _alert(event)
+    if kind == "qr":
+        _hook_scan(event)
     return True
+
+
+def _hook_scan(event: dict) -> None:
+    try:
+        from apps.api.hooks import publish
+
+        publish(
+            event.get("owner_id"),
+            "scan.created",
+            {
+                "ident": event.get("ident") or "",
+                "at": event.get("occurred_at") or "",
+                "device": event.get("device") or "",
+                "country": event.get("country") or "",
+            },
+        )
+    except Exception:
+        return
 
 
 def _alert(event: dict) -> None:

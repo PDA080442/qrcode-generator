@@ -10,6 +10,7 @@ import {
 } from "../design/ui";
 import { useI18n } from "../i18n/I18nProvider";
 import { api, loadSession, type Session } from "./api";
+import { DeveloperPanel } from "./DeveloperPanel";
 import { TeamPanel } from "./TeamPanel";
 
 type Folder = { id: number; name: string };
@@ -491,6 +492,7 @@ export function AccountScreen() {
         {t("account.deleteConfirm")}
       </Button>
       <TeamPanel />
+      <DeveloperPanel />
       {error ? (
         <div role="alert">
           <Warning title={t("warn.scanTitle")}>{error}</Warning>

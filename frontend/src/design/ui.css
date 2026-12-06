@@ -16,6 +16,7 @@
 .btn,
 .field input,
 .field select,
+.field textarea,
 .switch,
 .icon-button {
   min-height: var(--tap);
@@ -48,6 +49,14 @@
 
 .btn-block {
   width: 100%;
+}
+
+.field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  resize: vertical;
 }
 
 .field {

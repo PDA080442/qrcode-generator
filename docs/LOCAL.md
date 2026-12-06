@@ -97,3 +97,5 @@ APEX_HOST=localhost sh deploy/certs/make-dev-cert.sh
 Аналитика описана в `docs/analytics.md`. `ANALYTICS_COLLECTION` и `SHOWCASE_COUNTER` по умолчанию выключены. `SCAN_RETENTION_DAYS=0` значит, что срок хранения не задан.
 
 Команды описаны в `docs/teams.md`. `ORG_ROLES` задаёт четыре роли как временный набор. `WHITE_LABEL_PLANS` пуст, поэтому оформление кабинета выключено. `TOTP_KEY` пуст, пока ключ шифрования не задан отдельно.
+
+Программный доступ описан в `docs/api.md`. `API_RATE_LIMIT=0` и `BULK_ROW_LIMIT=0` означают, что квота не задана. `WEBHOOK_TRANSPORT=memory` не вызывает сеть. `WEBHOOK_MAX_ATTEMPTS` по умолчанию 3 — временное число повторов.

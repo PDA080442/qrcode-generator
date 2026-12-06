@@ -25,7 +25,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    image: qr-backend:${APP_VERSION:-0.8.0}
+    image: qr-backend:${APP_VERSION:-0.9.0}
     env_file:
       - path: ../.env
         required: false
@@ -41,7 +41,7 @@ services:
       POSTGRES_PORT: "5432"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       PROJECT_CONTACT_EMAIL: ${PROJECT_CONTACT_EMAIL:-}
-      APP_VERSION: ${APP_VERSION:-0.8.0}
+      APP_VERSION: ${APP_VERSION:-0.9.0}
       PUBLIC_SIGNUP: "false"
       REDIRECT_KEY_ALPHABET: ${REDIRECT_KEY_ALPHABET:-23456789abcdefghjkmnpqrstuvwxyz}
       REDIRECT_KEY_LENGTH: ${REDIRECT_KEY_LENGTH:-8}
@@ -65,6 +65,11 @@ services:
       ORG_ROLES: ${ORG_ROLES:-owner,admin,member,observer}
       WHITE_LABEL_PLANS: ${WHITE_LABEL_PLANS:-}
       TOTP_KEY: ${TOTP_KEY:-}
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-0}
+      API_RATE_WINDOW: ${API_RATE_WINDOW:-60}
+      BULK_ROW_LIMIT: ${BULK_ROW_LIMIT:-0}
+      WEBHOOK_TRANSPORT: ${WEBHOOK_TRANSPORT:-memory}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS:-3}
       SESSION_MODE: ${SESSION_MODE:-cookie}
       DJANGO_ADMIN_PATH: ${DJANGO_ADMIN_PATH:-staff-console}
       ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-}
@@ -127,7 +132,7 @@ services:
   nginx:
     build:
       context: ./nginx
-    image: qr-nginx:${APP_VERSION:-0.8.0}
+    image: qr-nginx:${APP_VERSION:-0.9.0}
     environment:
       TLS_MODE: ${TLS_MODE:-off}
       WWW_REDIRECT: ${WWW_REDIRECT:-false}
@@ -154,7 +159,7 @@ services:
     restart: unless-stopped
 
   celery:
-    image: qr-backend:${APP_VERSION:-0.8.0}
+    image: qr-backend:${APP_VERSION:-0.9.0}
     profiles: ["queue"]
     entrypoint: ["celery", "-A", "infrastructure.celery_app:app", "worker", "--loglevel=INFO"]
     env_file:

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.limits.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.limits.title' %}</h1>
+  <p>{% t 'pages.limits.lead' %}</p>
+  {% if api_rate_limit %}
+    <p>{% t 'pages.limits.api' %}: {{ api_rate_limit }} / {{ api_rate_window }}</p>
+  {% else %}
+    <p>{% t 'pages.limits.api_unset' %}</p>
+  {% endif %}
+  {% if bulk_row_limit %}
+    <p>{% t 'pages.limits.bulk' %}: {{ bulk_row_limit }}</p>
+  {% else %}
+    <p>{% t 'pages.limits.bulk_unset' %}</p>
+  {% endif %}
+  {% if rules_set %}
+    <p>{% t 'pages.limits.rules' %}</p>
+  {% else %}
+    <p>{% t 'pages.limits.rules_unset' %}</p>
+  {% endif %}
+{% endblock %}

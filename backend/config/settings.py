@@ -202,6 +202,19 @@ METRIKA_COUNTER_ID = os.environ.get("METRIKA_COUNTER_ID", "").strip()
 ORG_ROLES = os.environ.get("ORG_ROLES", "owner,admin,member,observer").strip()
 WHITE_LABEL_PLANS = os.environ.get("WHITE_LABEL_PLANS", "").strip()
 TOTP_KEY = os.environ.get("TOTP_KEY", "").strip()
+API_RATE_LIMIT = int(os.environ.get("API_RATE_LIMIT", "0"))
+API_RATE_WINDOW = int(os.environ.get("API_RATE_WINDOW", "60"))
+if API_RATE_LIMIT < 0 or API_RATE_WINDOW < 1:
+    raise ImproperlyConfigured("API_RATE_LIMIT and API_RATE_WINDOW are invalid")
+BULK_ROW_LIMIT = int(os.environ.get("BULK_ROW_LIMIT", "0"))
+if BULK_ROW_LIMIT < 0:
+    raise ImproperlyConfigured("BULK_ROW_LIMIT must be zero or positive")
+WEBHOOK_TRANSPORT = os.environ.get("WEBHOOK_TRANSPORT", "memory").strip().lower() or "memory"
+if WEBHOOK_TRANSPORT not in {"memory", "http"}:
+    raise ImproperlyConfigured("WEBHOOK_TRANSPORT must be memory or http")
+WEBHOOK_MAX_ATTEMPTS = int(os.environ.get("WEBHOOK_MAX_ATTEMPTS", "3"))
+if not 1 <= WEBHOOK_MAX_ATTEMPTS <= 8:
+    raise ImproperlyConfigured("WEBHOOK_MAX_ATTEMPTS must stay between 1 and 8")
 ACCOUNT_DELETE_DYNAMIC = os.environ.get("ACCOUNT_DELETE_DYNAMIC", "retire").strip().lower()
 if ACCOUNT_DELETE_DYNAMIC not in {"retire", "hold"}:
     raise ImproperlyConfigured("ACCOUNT_DELETE_DYNAMIC must be retire or hold")

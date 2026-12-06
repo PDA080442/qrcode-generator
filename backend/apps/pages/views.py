@@ -53,6 +53,28 @@ def api_guide(request):
     return response
 
 
+def limits_page(request):
+    rules = (settings.RATELIMIT_RULES or "").strip()
+    response = render(
+        request,
+        "limits.html",
+        {
+            "api_rate_limit": settings.API_RATE_LIMIT,
+            "api_rate_window": settings.API_RATE_WINDOW,
+            "bulk_row_limit": settings.BULK_ROW_LIMIT,
+            "rules_set": rules not in {"", "{}"},
+        },
+    )
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+def errors_page(request):
+    response = render(request, "errors.html")
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
 def robots(request):
     base = public_base(request)
     body = "\n".join(
@@ -61,6 +83,8 @@ def robots(request):
             "Allow: /",
             "Disallow: /app/",
             "Disallow: /api/",
+            "Disallow: /limits/",
+            "Disallow: /errors/",
             "Disallow: /r/",
             "Disallow: /s/",
             "Disallow: /p/",

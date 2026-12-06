@@ -35,6 +35,8 @@ urlpatterns = [
     path("legal/offer/", pages.offer, name="offer"),
     path("help/", pages.help_page, name="help"),
     path("api/v1/guide/", pages.api_guide, name="api-guide"),
+    path("limits/", pages.limits_page, name="limits"),
+    path("errors/", pages.errors_page, name="errors"),
     path("api/v1/", api.urls),
     path("r/<str:key>", redirect_key, name="redirect-key"),
     path("r/<str:key>/place", place, name="redirect-place"),

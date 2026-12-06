@@ -142,6 +142,27 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
         "pages.guide.fields": "Поля: code, message, fields, request_id.",
         "pages.guide.schema": "Схема OpenAPI",
+        "pages.guide.keys": (
+            "Программный доступ передаёт Authorization: Bearer. "
+            "Секрет ключа показывается один раз и хранится как хеш."
+        ),
+        "pages.guide.idempotency": (
+            "Повтор POST с тем же Idempotency-Key возвращает прежний ответ. "
+            "Другое тело с тем же ключом отклоняется."
+        ),
+        "pages.limits.title": "Лимиты",
+        "pages.limits.lead": (
+            "Числовые лимиты читаются из конфигурации и не являются утверждённой квотой."
+        ),
+        "pages.limits.api": "Запросов ключа за окно",
+        "pages.limits.api_unset": "Лимит ключа API не задан.",
+        "pages.limits.bulk": "Строк в пакете",
+        "pages.limits.bulk_unset": "Лимит строк пакета не задан.",
+        "pages.limits.rules": "Правила адресов включены.",
+        "pages.limits.rules_unset": "Правила адресов пустые и ничего не ограничивают.",
+        "pages.errors.title": "Ошибки API",
+        "pages.errors.lead": "Код ответа и поле code описывают ошибку. Текст зависит от языка.",
+        "errors.conflict": "Повтор с другим телом",
         "errors.not_found": "Ресурс не найден",
         "errors.validation": "Данные не прошли проверку",
         "errors.rate_limited": "Слишком много запросов",
@@ -299,6 +320,29 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
         "pages.guide.fields": "Fields: code, message, fields, request_id.",
         "pages.guide.schema": "OpenAPI schema",
+        "pages.guide.keys": (
+            "Programmatic access sends Authorization: Bearer. "
+            "The key secret is shown once and stored as a hash."
+        ),
+        "pages.guide.idempotency": (
+            "Repeating POST with the same Idempotency-Key returns the previous response. "
+            "A different body with the same key is rejected."
+        ),
+        "pages.limits.title": "Limits",
+        "pages.limits.lead": (
+            "Numeric limits are read from configuration and are not an approved quota."
+        ),
+        "pages.limits.api": "Key requests per window",
+        "pages.limits.api_unset": "The API key limit is not set.",
+        "pages.limits.bulk": "Rows in a batch",
+        "pages.limits.bulk_unset": "The batch row limit is not set.",
+        "pages.limits.rules": "Address rules are on.",
+        "pages.limits.rules_unset": "Address rules are empty and enforce nothing.",
+        "pages.errors.title": "API errors",
+        "pages.errors.lead": (
+            "The status and the code field describe the error. The message follows the language."
+        ),
+        "errors.conflict": "Repeat with a different body",
         "errors.not_found": "Resource not found",
         "errors.validation": "The submitted data is not valid",
         "errors.rate_limited": "Too many requests",

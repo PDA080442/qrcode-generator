@@ -19,9 +19,11 @@
 | `/report/` | Жалоба на адрес | `noindex` | форма, без перехода дальше |
 | `/r/<ключ>/place` | Согласие на координаты | `noindex` | обычный `/r/<ключ>` сюда не ведёт |
 | `/n/<токен>` | Отписка от писем о сканах | `noindex` | выключает сводку и порог |
-| `/api/v1/` | HTTP API | `noindex` | `GET /api/v1/meta`, `POST /api/v1/render`, вход, кабинет, `/api/v1/analytics/`, `/api/v1/orgs/` и схема |
+| `/api/v1/` | HTTP API | `noindex` | `GET /api/v1/meta`, `POST /api/v1/render`, вход, кабинет, `/api/v1/analytics/`, `/api/v1/orgs/`, `/api/v1/rest/`, `/api/v1/developer/` и схема |
 | `/api/v1/openapi.json` | схема OpenAPI | `noindex` | отдаётся |
-| `/api/v1/guide/` | описание формата ошибок | `noindex` | отдаётся |
+| `/api/v1/guide/` | описание формата ошибок и ключей | `noindex` | отдаётся |
+| `/limits/` | лимиты ключа и пакета | `noindex` | числа из конфигурации; ноль значит «не задано» |
+| `/errors/` | коды ошибок API | `noindex` | перечень кодов ответа |
 | `/healthz` | живость | закрыто в `robots.txt` | база и версия, без секретов |
 | `/metrics` | счётчики | `noindex`, на внешнем nginx — 404 | доступен только напрямую у процесса |
 | `/robots.txt` | правила обхода | — | отдаётся |

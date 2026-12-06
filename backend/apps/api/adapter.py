@@ -125,14 +125,18 @@ def _mount() -> None:
     from apps.api.analytics_api import register as register_analytics
     from apps.api.auth_api import register as register_auth
     from apps.api.cabinet_api import register as register_cabinet
+    from apps.api.developer_api import register as register_developer
     from apps.api.dynamic_api import register as register_dynamic
     from apps.api.orgs_api import register as register_orgs
+    from apps.api.public_api import register as register_public
 
     register_auth(api)
     register_cabinet(api)
     register_dynamic(api)
     register_analytics(api)
     register_orgs(api)
+    register_developer(api)
+    register_public(api)
 
 
 _mount()
