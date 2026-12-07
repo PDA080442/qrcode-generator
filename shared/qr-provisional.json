@@ -53,6 +53,7 @@
   "paymentsEnabled": false,
   "siteCounters": false,
   "dataRegion": "",
+  "licenseId": "",
   "subjectResponseDays": 10,
   "reviewPositiveFrom": 4,
   "barcodeSymbologies": ["ean13", "ean8", "upca", "code128", "code39", "itf"],

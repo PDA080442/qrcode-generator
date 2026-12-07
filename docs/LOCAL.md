@@ -60,6 +60,16 @@ cd backend && pytest
 cd frontend && npm run lint && npm test && npm run build && npm run check:chunks
 ```
 
+## Своя машина
+
+Установка on-prem, обновление, резервная копия, переменные и ограничения — `docs/self-host.md`. Из корня репозитория, с заполненным `.env`:
+
+```sh
+sh deploy/up.sh
+```
+
+Проверка файлов поставки без контейнеров: `sh deploy/check-onprem.sh`.
+
 ## Docker: staging и production
 
 Из корня репозитория, с заполненным `.env`:

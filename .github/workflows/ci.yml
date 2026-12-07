@@ -51,6 +51,11 @@ jobs:
         run: |
           python manage.py check
           python manage.py makemigrations --check --dry-run
+      - name: On-prem compose config
+        run: |
+          cp deploy/.env.example .env
+          docker compose --project-directory . --env-file .env -f deploy/docker-compose.yml config >/dev/null
+          sh deploy/check-onprem.sh
       - name: Tests
         working-directory: backend
         run: pytest
