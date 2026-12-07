@@ -15,6 +15,12 @@ import {
   LabScreen,
   LandingScreen,
 } from "./screens";
+import {
+  BarcodeScreen,
+  CardScreen,
+  ReviewScreen,
+  ScanScreen,
+} from "./RfScreens";
 import { ThemeProvider } from "./theme";
 
 function installMatchMedia(reduced = false) {
@@ -119,6 +125,10 @@ describe("interface accessibility", () => {
       ["builder", <BuilderScreen key="builder" />],
       ["analytics", <AnalyticsScreen key="analytics" />],
       ["help", <HelpScreen key="help" />],
+      ["scan", <ScanScreen key="scan" />],
+      ["barcode", <BarcodeScreen key="barcode" />],
+      ["card", <CardScreen key="card" />],
+      ["reviews", <ReviewScreen key="reviews" />],
     ] as const;
     for (const [name, node] of layouts) {
       const view = mount(node);

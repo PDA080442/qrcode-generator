@@ -1,4 +1,5 @@
-import { provisional } from "./provisional";
+import { buildGost } from "./gost";
+import { acceptSbp } from "./sbp";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SLUG = /^[A-Za-z0-9._-]{1,64}$/;
@@ -31,6 +32,7 @@ export const PRIVATE_KINDS = new Set([
   "crypto",
   "mark",
   "payment",
+  "gost",
 ]);
 
 function pyQuote(value: string): string {
@@ -349,6 +351,13 @@ export async function buildPayload(
   if (kind === "social") {
     const preset = String(fields.preset ?? "");
     const value = String(fields.value ?? "").trim();
+    if (preset === "cz") {
+      const lowered = value.toLowerCase();
+      if (!lowered.startsWith("https://") && !lowered.startsWith("http://")) {
+        throw new Error("url");
+      }
+      return normalizeUrl(value);
+    }
     if (preset === "max" || preset === "discord") {
       return normalizeUrl(value);
     }
@@ -400,17 +409,10 @@ export async function buildPayload(
     return text;
   }
   if (kind === "payment") {
-    const url = normalizeUrl(String(fields.url ?? ""));
-    const parsed = new URL(url);
-    const host = provisional.paymentHost;
-    if (
-      parsed.protocol !== "https:" ||
-      parsed.hostname !== host ||
-      parsed.pathname === "/"
-    ) {
-      throw new Error("payment");
-    }
-    return url;
+    return acceptSbp(fields, normalizeUrl);
+  }
+  if (kind === "gost") {
+    return buildGost(fields);
   }
   throw new Error("kind");
 }

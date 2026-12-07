@@ -45,5 +45,13 @@
     "Q": 0.25,
     "H": 0.3
   },
-  "paymentHost": "qr.nspk.ru"
+  "paymentHost": "qr.nspk.ru",
+  "reviewsPublished": false,
+  "leadsEnabled": false,
+  "reviewPositiveFrom": 4,
+  "barcodeSymbologies": ["ean13", "ean8", "upca", "code128", "code39", "itf"],
+  "wifiSheets": {
+    "a5": {"widthMm": 148, "heightMm": 210, "marginMm": 12, "textMm": 42},
+    "a6": {"widthMm": 105, "heightMm": 148, "marginMm": 8, "textMm": 32}
+  }
 }

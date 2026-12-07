@@ -73,6 +73,25 @@ class CodeGrant(models.Model):
         ]
 
 
+class Lead(models.Model):
+    """Visitor details from a digital card. Writes stay behind LEADS_ENABLED."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=160)
+    contact = models.CharField(max_length=160)
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ReviewNote(models.Model):
+    """Private review message. Writes stay behind REVIEWS_PUBLISHED."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    score = models.PositiveSmallIntegerField()
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class DesignTemplate(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     organization = models.ForeignKey(

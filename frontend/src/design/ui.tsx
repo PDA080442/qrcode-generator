@@ -40,18 +40,21 @@ export function Button({
   variant = "default",
   block = false,
   type = "button",
+  disabled = false,
   onClick,
 }: {
   children: ReactNode;
   variant?: "default" | "primary";
   block?: boolean;
   type?: "button" | "submit";
+  disabled?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button
       type={type}
       className={`btn ${variant === "primary" ? "btn-primary" : ""} ${block ? "btn-block" : ""}`}
+      disabled={disabled}
       onClick={onClick}
     >
       {children}

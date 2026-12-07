@@ -32,6 +32,10 @@ export const en = {
     analytics: "Analytics",
     help: "Help",
     gallery: "Components",
+    scan: "Scanner",
+    barcode: "Barcode",
+    card: "Card",
+    reviews: "Reviews",
   },
   theme: {
     label: "Theme",
@@ -84,6 +88,15 @@ export const en = {
     sizeTitle: "Size",
     sizeBody:
       "A starting guide for a card or a flyer is a side of at least 2 cm. Beyond that the size grows with the reading distance. This is not a measurement from our cameras and it is not a guarantee.",
+    gostTitle: "GOST payment",
+    gostBody:
+      "The ST00012 string is built in the browser. Before a print run, open the code in a bank app and compare the recipient, the account, and the amount. The details are not sent to the server.",
+    sbpTitle: "SBP is a bank link only",
+    sbpBody:
+      "The service does not connect SBP and does not issue a QR_ID. Only a link the bank already gave you is accepted. The link is not built from payment details.",
+    wifiCardTitle: "Wi-Fi card",
+    wifiCardBody:
+      "The A5 and A6 sheets keep a large high-contrast code, the line “open the camera”, and the network name. The password can stay hidden. Check that the block fits the sheet before printing.",
     disclaimer:
       "The score is not a guarantee that a camera will scan the code.",
   },
@@ -226,7 +239,14 @@ export const en = {
     disclaimerMark:
       "Only the string you type is encoded. This is not a marking service.",
     disclaimerPayment:
-      "The service does not connect a payment system and does not issue an identifier. Paste a finished link.",
+      "The service does not connect SBP and does not issue a QR_ID. Paste the link the bank gave you. That link is not built from payment details.",
+    disclaimerSbpScan:
+      "The decoration must not stop a bank app from reading the code. Check that by hand.",
+    disclaimerPreset:
+      "This is an address template. The service does not call the site’s API and does not dress the code as that site.",
+    disclaimerCz:
+      "This is not a marking service. Paste a link you already have. No unofficial API is used.",
+    presetCz: "Own check link",
     foreground: "Module colour",
     background: "Background colour",
     gradient: "Second gradient colour",
@@ -258,7 +278,8 @@ export const en = {
     kindCrypto: "Wallet",
     kindGs1: "GS1 Digital Link",
     kindMark: "Marking string",
-    kindPayment: "Payment link",
+    kindGost: "GOST payment",
+    kindPayment: "SBP: bank link",
     fieldText: "Text",
     fieldUrl: "Address",
     fieldName: "Name",
@@ -522,5 +543,114 @@ export const en = {
   gallery: {
     title: "Component library",
     lead: "Live states of fields, tables, windows, and warnings.",
+  },
+  gost: {
+    name: "Recipient",
+    personalAcc: "Account",
+    bankName: "Bank",
+    bic: "BIK",
+    correspAcc: "Correspondent account",
+    sum: "Amount, kopecks",
+    purpose: "Purpose",
+    payeeInn: "Recipient tax id",
+    kpp: "KPP",
+    cbc: "Budget code",
+    oktmo: "OKTMO",
+    hintName:
+      "Up to 160 characters. A vertical bar inside a value is not allowed.",
+    hintAccount: "20 digits. The account key is checked against the BIK.",
+    hintBank: "Up to 45 characters.",
+    hintBic: "9 digits. A bank directory is not connected.",
+    hintCorresp: "20 digits. Bank accounts usually start with 301.",
+    hintSum:
+      "A whole number of kopecks. 15000 is 150 rubles. A dot or a comma is rejected.",
+    hintPurpose: "Up to 210 characters.",
+    hintInn: "10 or 12 digits, with a checksum. Optional.",
+    hintKpp: "9 characters. Optional.",
+    hintKbk: "20 digits. Optional.",
+    hintOktmo: "8 or 11 digits. Optional.",
+    instructionTitle: "Check it in a bank app before the print run",
+    instruction:
+      "Open the scanner in the bank app, point the camera, and compare the recipient, the bank, the account, and the amount. Do not print a run until the recipient matches. The service does not send a payment.",
+    blocked:
+      "The file is not built: the details do not match. Correct the fields in the list.",
+    needAck: "There is a warning. Confirm the download or correct the field.",
+    ack: "Download despite the warning",
+    private:
+      "The details are calculated in the browser and are not written to the server log.",
+    issueRequired: "Fill in the required field.",
+    issueSeparator: "A vertical bar is not allowed inside a value.",
+    issueLength: "The value is longer than the format allows.",
+    issueBik: "A BIK is 9 digits.",
+    issueAccount: "An account is 20 digits.",
+    issueKey: "The account key does not match the BIK.",
+    issueInn: "The tax id fails its checksum.",
+    issueKpp: "KPP must be 9 characters in the expected shape.",
+    issueKbk: "A budget code is 20 digits.",
+    issueOktmo: "OKTMO is 8 or 11 digits.",
+    issueSum:
+      "The amount is a whole number of kopecks, without a dot or a comma.",
+    issueSumZero:
+      "The amount is zero: the payer will type it in the bank. This is a warning.",
+    issueCorresp:
+      "The correspondent account does not start with 301. This is a warning; the key still matched.",
+  },
+  scan: {
+    title: "Scanner",
+    lead: "A file or the camera is read on this device.",
+    local: "The frame stays on the device and is not sent to the server.",
+    file: "Code file",
+    camera: "Camera",
+    read: "The string was read.",
+    miss: "No code was found in this frame.",
+    denied: "The camera is unavailable. You can choose a file.",
+  },
+  barcode: {
+    title: "Linear barcode",
+    lead: "EAN-13, EAN-8, UPC-A, Code 128, Code 39, and ITF. The check digit is calculated here.",
+    kind: "Symbology",
+    value: "Data",
+    check: "Check character",
+    download: "Download SVG",
+    invalid: "The string does not fit the selected symbology.",
+  },
+  card: {
+    title: "Digital card",
+    lead: "A contact page and a vCard file. Visitor data collection is off.",
+    templates: "Templates",
+    templateLine: "Line",
+    templateSheet: "Sheet",
+    name: "Name",
+    org: "Organisation",
+    role: "Title",
+    phone: "Phone",
+    email: "Email",
+    save: "Save contact",
+    needName: "Enter a name to build the card.",
+    leadForm: "Visitor message",
+    leadsOff:
+      "Personal-data collection is off until the legal review. The form sends nothing and stores nothing.",
+    visitor: "Visitor name",
+    visitorContact: "How to reply",
+    sendLead: "Send",
+    wallet:
+      "An Apple Wallet or Google Wallet pass is not issued: certificates are not set, and a pass file is not signed.",
+  },
+  review: {
+    title: "Rating page",
+    lead: "Your own page and your own links. Site widgets are not copied.",
+    held: "Publication is off until the legal review. The rating is not sent anywhere.",
+    score: "Rating",
+    positive: "A high rating goes to the links you pasted yourself.",
+    link: "A link you already have",
+    private: "A message to the owner. It is not published.",
+    publish: "Publish",
+    routed: "The route was calculated locally.",
+  },
+  wifi: {
+    format: "Sheet",
+    fits: "The layout fits the sheet: the code, the line, and the rows stay inside the margins.",
+    overflow: "The layout does not fit the sheet.",
+    print: "Print",
   },
 };

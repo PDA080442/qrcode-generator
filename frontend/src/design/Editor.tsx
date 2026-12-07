@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { api, loadSession } from "../account/api";
 import { useI18n } from "../i18n/I18nProvider";
 import { maskPhone } from "./masks";
+import { GostFields, gostIssueText } from "./GostFields";
 import { assess, isPrintFormat, type LabReport } from "../qr/lab";
+import { validateGost } from "../qr/gost";
 import { encodeMatrix, type EccName, type QrMatrix } from "../qr/matrix";
 import {
   PRIVATE_KINDS,
@@ -54,7 +56,8 @@ type Kind =
   | "crypto"
   | "gs1"
   | "mark"
-  | "payment";
+  | "payment"
+  | "gost";
 
 const MIME: Record<string, string> = {
   svg: "image/svg+xml",
@@ -109,6 +112,8 @@ export function EditorScreen() {
   const [present, setPresent] = useState(false);
   const [safe, setSafe] = useState(true);
   const [showWifiPassword, setShowWifiPassword] = useState(false);
+  const [wifiFormat, setWifiFormat] = useState<"a5" | "a6">("a6");
+  const [gostAck, setGostAck] = useState(false);
   const [markup, setMarkup] = useState("");
   const [matrix, setMatrix] = useState<QrMatrix | null>(null);
   const [report, setReport] = useState<LabReport | null>(null);
@@ -136,6 +141,9 @@ export function EditorScreen() {
   }
 
   function payloadFields(): PayloadFields {
+    if (kind === "payment") {
+      return { url: String(values.url ?? "") };
+    }
     const fields: PayloadFields = { ...values };
     if (kind === "wifi") {
       fields.hidden = hidden;
@@ -281,6 +289,17 @@ export function EditorScreen() {
       setError(t("editor.dynamicNeedSave"));
       return;
     }
+    if (kind === "gost") {
+      const verdict = validateGost(payloadFields());
+      if (verdict.critical.length) {
+        setError(t("gost.blocked"));
+        return;
+      }
+      if (verdict.warnings.length && !gostAck) {
+        setError(t("gost.needAck"));
+        return;
+      }
+    }
     try {
       const text =
         dynamic && !PRIVATE_KINDS.has(kind) && publicUrl
@@ -392,6 +411,12 @@ export function EditorScreen() {
   }
 
   const privateKind = PRIVATE_KINDS.has(kind);
+  const gostVerdict = kind === "gost" ? validateGost(payloadFields()) : null;
+  const gostBlocked = Boolean(
+    gostVerdict &&
+    (gostVerdict.critical.length > 0 ||
+      (gostVerdict.warnings.length > 0 && !gostAck)),
+  );
 
   return (
     <div className="editor">
@@ -432,6 +457,7 @@ export function EditorScreen() {
             { value: "crypto", label: t("editor.kindCrypto") },
             { value: "gs1", label: t("editor.kindGs1") },
             { value: "mark", label: t("editor.kindMark") },
+            { value: "gost", label: t("editor.kindGost") },
             { value: "payment", label: t("editor.kindPayment") },
           ]}
         />
@@ -442,16 +468,57 @@ export function EditorScreen() {
             onChange={setSafe}
           />
         ) : null}
-        <KindFields
-          kind={kind}
-          values={values}
-          hidden={hidden}
-          onHidden={setHidden}
-          onChange={setField}
-          safe={safe}
-        />
+        {kind === "gost" && gostVerdict ? (
+          <GostFields
+            values={values}
+            issues={[...gostVerdict.critical, ...gostVerdict.warnings]}
+            onChange={setField}
+          />
+        ) : (
+          <KindFields
+            kind={kind}
+            values={values}
+            hidden={hidden}
+            onHidden={setHidden}
+            onChange={setField}
+            safe={safe}
+          />
+        )}
         {kind === "mark" ? <p>{t("editor.disclaimerMark")}</p> : null}
-        {kind === "payment" ? <p>{t("editor.disclaimerPayment")}</p> : null}
+        {kind === "payment" ? (
+          <div className="stack">
+            <p>{t("editor.disclaimerPayment")}</p>
+            <p>{t("editor.disclaimerSbpScan")}</p>
+            <p>
+              <a href="/help/#sbp">{t("help.sbpTitle")}</a>
+            </p>
+          </div>
+        ) : null}
+        {kind === "gost" && gostVerdict ? (
+          <section className="stack">
+            <h2>{t("gost.instructionTitle")}</h2>
+            <p>{t("gost.instruction")}</p>
+            <p>
+              <a href="/help/#gost">{t("help.gostTitle")}</a>
+            </p>
+            {gostVerdict.critical.length ? (
+              <p role="alert">{t("gost.blocked")}</p>
+            ) : null}
+            {gostVerdict.warnings.map((issue) => (
+              <p key={`${issue.field}-${issue.code}`} role="status">
+                {gostIssueText(t, issue.code)}
+              </p>
+            ))}
+            {gostVerdict.warnings.length && !gostVerdict.critical.length ? (
+              <SwitchField
+                label={t("gost.ack")}
+                checked={gostAck}
+                onChange={setGostAck}
+              />
+            ) : null}
+            <p>{t("gost.private")}</p>
+          </section>
+        ) : null}
         <SwitchField
           label={t("switch.simple")}
           hint={t("switch.simpleHint")}
@@ -619,7 +686,12 @@ export function EditorScreen() {
             label: item.toUpperCase(),
           }))}
         />
-        <Button variant="primary" block onClick={() => void downloadLocal()}>
+        <Button
+          variant="primary"
+          block
+          disabled={gostBlocked}
+          onClick={() => void downloadLocal()}
+        >
           {t("editor.download")}
         </Button>
         {privateKind ? null : (
@@ -679,6 +751,8 @@ export function EditorScreen() {
             password={values.password ?? ""}
             showPassword={showWifiPassword}
             onShowPassword={setShowWifiPassword}
+            format={wifiFormat}
+            onFormat={setWifiFormat}
           />
         ) : null}
         {expected ? <CameraCheck expected={expected} /> : null}
@@ -832,9 +906,18 @@ function KindFields({
             { value: "discord", label: "Discord" },
             { value: "rutube", label: "Rutube" },
             { value: "vkvideo", label: "VK Video" },
+            { value: "cz", label: t("editor.presetCz") },
           ]}
         />
         {text("f-value", "value", t("editor.fieldValue"))}
+        {["vk", "telegram", "whatsapp", "max", "rutube", "vkvideo"].includes(
+          values.preset || "telegram",
+        ) ? (
+          <p>{t("editor.disclaimerPreset")}</p>
+        ) : null}
+        {(values.preset || "") === "cz" ? (
+          <p>{t("editor.disclaimerCz")}</p>
+        ) : null}
       </>
     );
   }

@@ -35,6 +35,14 @@ _SENSITIVE_PARTS = frozenset(
         "bik",
         "bic",
         "account",
+        "gost",
+        "oktmo",
+        "kbk",
+        "cbc",
+        "personalacc",
+        "correspacc",
+        "payeeinn",
+        "requisites",
         "body",
         "apikey",
         "sessionid",
@@ -45,6 +53,10 @@ _VCARD = re.compile(r"BEGIN:VCARD.*?END:VCARD", re.IGNORECASE | re.DOTALL)
 _WIFI = re.compile(r"WIFI:.*?(?:;;|$)", re.IGNORECASE | re.DOTALL)
 _BEARER = re.compile(r"Bearer\s+\S+", re.IGNORECASE)
 _PAYMENT = re.compile(r"ST0001\d\|[^\s\"']+")
+_GOST_FIELD = re.compile(
+    r"(?i)\b(Name|PersonalAcc|BankName|BIC|CorrespAcc|Sum|Purpose|PayeeINN|KPP|CBC|OKTMO)="
+    r"[^|\s\"']+"
+)
 _REDIRECT_KEY = re.compile(r"/r/(?!<key>)([^/?#\s\"'\\<>]+)")
 _ASSIGNMENT = re.compile(
     r"(?i)\b(password|passwd|token|secret|payload|authorization|ssid)="
@@ -82,6 +94,7 @@ def redact_text(value: str) -> str:
     value = _WIFI.sub(_REDACTED, value)
     value = _BEARER.sub("Bearer " + _REDACTED, value)
     value = _PAYMENT.sub(_REDACTED, value)
+    value = _GOST_FIELD.sub(lambda match: f"{match.group(1)}={_REDACTED}", value)
     value = _ASSIGNMENT.sub(lambda match: f"{match.group(1)}={_REDACTED}", value)
     value = _REDIRECT_KEY.sub("/r/<key>", value)
     return value

@@ -363,6 +363,8 @@ def render_matrix(matrix: dict, style: dict, fmt: str, pixels: int) -> bytes:
 
 def render_request(spec: dict) -> tuple[bytes, str]:
     kind = str(spec.get("kind", ""))
+    if kind == "gost":
+        raise ValueError("private")
     fields = spec.get("fields") or {}
     fmt = str(spec.get("format", "svg"))
     if fmt not in FORMATS:

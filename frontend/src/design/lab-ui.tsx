@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+
+import type { WifiFormat } from "../qr/wifi-sheet";
+import { wifiCardFits, wifiSheet } from "../qr/wifi-sheet";
 import { useI18n } from "../i18n/I18nProvider";
 import { encodeMatrix } from "../qr/matrix";
 import { assess, type LabReport } from "../qr/lab";
 import { provisional } from "../qr/provisional";
 import { defaultStyle, svgMarkup } from "../qr/render";
-import { IconWarning, SwitchField, Warning } from "./ui";
+import { IconWarning, SelectField, SwitchField, Warning } from "./ui";
 
 export function reasonText(t: (key: string) => string, code: string): string {
   if (code === "inversion") {
@@ -217,25 +220,56 @@ export function WifiCard({
   password,
   showPassword,
   onShowPassword,
+  format = "a6",
+  onFormat,
 }: {
   markup: string;
   ssid: string;
   password: string;
   showPassword: boolean;
   onShowPassword: (value: boolean) => void;
+  format?: WifiFormat;
+  onFormat?: (value: WifiFormat) => void;
 }) {
   const { t } = useI18n();
+  const sheet = wifiSheet(format);
+  const fits = wifiCardFits(format);
   return (
-    <figure className="wifi-card" aria-label={t("lab.wifiOpen")}>
+    <figure
+      className={`wifi-card wifi-sheet wifi-sheet-${format}`}
+      style={{ ["--qr-side" as string]: `${sheet.qrSideMm}mm` }}
+      aria-label={t("lab.wifiOpen")}
+    >
       <p className="wifi-call">{t("lab.wifiOpen")}</p>
-      {markup ? <div dangerouslySetInnerHTML={{ __html: markup }} /> : null}
+      {markup ? (
+        <div
+          className="wifi-mark"
+          dangerouslySetInnerHTML={{ __html: markup }}
+        />
+      ) : null}
       <p>{ssid}</p>
       {showPassword ? <p>{password}</p> : null}
-      <SwitchField
-        label={t("lab.wifiShow")}
-        checked={showPassword}
-        onChange={onShowPassword}
-      />
+      <div className="wifi-tools stack">
+        <SwitchField
+          label={t("lab.wifiShow")}
+          checked={showPassword}
+          onChange={onShowPassword}
+        />
+        <SelectField
+          id="wifi-format"
+          label={t("wifi.format")}
+          value={format}
+          onChange={(value) => onFormat?.(value as WifiFormat)}
+          options={[
+            { value: "a6", label: "A6" },
+            { value: "a5", label: "A5" },
+          ]}
+        />
+        <p>{fits ? t("wifi.fits") : t("wifi.overflow")}</p>
+        <button type="button" className="btn" onClick={() => window.print()}>
+          {t("wifi.print")}
+        </button>
+      </div>
     </figure>
   );
 }

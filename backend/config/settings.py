@@ -189,6 +189,10 @@ if GEO_SOURCE not in {"none", "header", "local"}:
     raise ImproperlyConfigured("GEO_SOURCE must be none, header, or local")
 GEOIP_PATH = os.environ.get("GEOIP_PATH", "").strip()
 ANALYTICS_COLLECTION = _flag("ANALYTICS_COLLECTION", "false")
+REVIEWS_PUBLISHED = _flag("REVIEWS_PUBLISHED", "false")
+LEADS_ENABLED = _flag("LEADS_ENABLED", "false")
+WALLET_APPLE_CERT = os.environ.get("WALLET_APPLE_CERT", "")
+WALLET_GOOGLE_ISSUER = os.environ.get("WALLET_GOOGLE_ISSUER", "")
 SHOWCASE_COUNTER = _flag("SHOWCASE_COUNTER", "false")
 SCAN_IP_MODE = os.environ.get("SCAN_IP_MODE", "none").strip().lower() or "none"
 if SCAN_IP_MODE not in {"none", "truncated", "hash", "full"}:

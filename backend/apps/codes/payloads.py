@@ -6,8 +6,6 @@ import hashlib
 import re
 from urllib.parse import quote, urlsplit, urlunsplit
 
-from apps.codes.provisional import load_provisional
-
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SLUG = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -272,6 +270,11 @@ def build_payload(kind: str, fields: dict) -> str:
     if kind == "social":
         preset = str(fields.get("preset", ""))
         value = str(fields.get("value", "")).strip()
+        if preset == "cz":
+            lowered = value.lower()
+            if not (lowered.startswith("https://") or lowered.startswith("http://")):
+                raise ValueError("url")
+            return normalize_url(value)
         if preset in {"max", "discord"}:
             return normalize_url(value)
         if preset == "whatsapp":
@@ -307,12 +310,13 @@ def build_payload(kind: str, fields: dict) -> str:
             raise ValueError("empty")
         return text
     if kind == "payment":
-        url = normalize_url(str(fields.get("url", "")))
-        parts = urlsplit(url)
-        host = load_provisional()["paymentHost"]
-        if parts.scheme != "https" or parts.hostname != host or parts.path in {"", "/"}:
-            raise ValueError("payment")
-        return url
+        from apps.codes.sbp import accept_sbp
+
+        return accept_sbp(fields)
+    if kind == "gost":
+        from apps.codes.gost import build_gost
+
+        return build_gost(fields)
     raise ValueError("kind")
 
 

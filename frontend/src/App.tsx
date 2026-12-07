@@ -1,5 +1,11 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import {
+  BarcodeScreen,
+  CardScreen,
+  ReviewScreen,
+  ScanScreen,
+} from "./design/RfScreens";
+import {
   AccountScreen,
   AnalyticsScreen,
   BuilderScreen,
@@ -24,6 +30,10 @@ const LINKS = [
   ["/analytics", "nav.analytics"],
   ["/help", "nav.help"],
   ["/gallery", "nav.gallery"],
+  ["/scan", "nav.scan"],
+  ["/barcode", "nav.barcode"],
+  ["/card", "nav.card"],
+  ["/reviews", "nav.reviews"],
 ] as const;
 
 function usePath(): string {
@@ -169,6 +179,10 @@ export function App() {
         {screen === "analytics" ? <AnalyticsScreen /> : null}
         {screen === "help" ? <HelpScreen /> : null}
         {screen === "gallery" ? <GalleryScreen /> : null}
+        {screen === "scan" ? <ScanScreen /> : null}
+        {screen === "barcode" ? <BarcodeScreen /> : null}
+        {screen === "card" ? <CardScreen /> : null}
+        {screen === "reviews" ? <ReviewScreen /> : null}
       </main>
     </div>
   );

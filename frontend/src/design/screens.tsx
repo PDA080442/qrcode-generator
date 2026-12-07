@@ -239,6 +239,27 @@ export function HelpScreen() {
       >
         {t("help.sizeBody")}
       </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.gostTitle")}
+        href="/help/#gost"
+      >
+        {t("help.gostBody")}
+      </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.sbpTitle")}
+        href="/help/#sbp"
+      >
+        {t("help.sbpBody")}
+      </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.wifiCardTitle")}
+        href="/help/#wifi-card"
+      >
+        {t("help.wifiCardBody")}
+      </HelpTip>
       <p>{t("help.disclaimer")}</p>
     </div>
   );
@@ -405,7 +426,11 @@ export type ScreenId =
   | "builder"
   | "analytics"
   | "help"
-  | "gallery";
+  | "gallery"
+  | "scan"
+  | "barcode"
+  | "card"
+  | "reviews";
 
 export function screenFromPath(path: string): ScreenId {
   if (path.endsWith("/editor")) return "editor";
@@ -415,5 +440,9 @@ export function screenFromPath(path: string): ScreenId {
   if (path.endsWith("/analytics")) return "analytics";
   if (path.endsWith("/help")) return "help";
   if (path.endsWith("/gallery")) return "gallery";
+  if (path.endsWith("/scan")) return "scan";
+  if (path.endsWith("/barcode")) return "barcode";
+  if (path.endsWith("/card")) return "card";
+  if (path.endsWith("/reviews")) return "reviews";
   return "landing";
 }

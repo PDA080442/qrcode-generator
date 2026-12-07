@@ -54,6 +54,21 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Стартовый ориентир для визитки и листовки — сторона не меньше 2 см. "
             "Дальше размер растёт вместе с дистанцией чтения. Это не замер камер и не гарантия."
         ),
+        "pages.help.gostTitle": "Оплата по ГОСТ",
+        "pages.help.gostBody": (
+            "Строка ST00012 собирается в браузере. Перед тиражом откройте код в банковском "
+            "приложении и сверьте получателя, счёт и сумму. Реквизиты на сервер не отправляются."
+        ),
+        "pages.help.sbpTitle": "СБП — только ссылка банка",
+        "pages.help.sbpBody": (
+            "Сервис не подключает СБП и не выдаёт QR_ID. Подходит только готовая ссылка банка. "
+            "Из реквизитов такая ссылка не собирается."
+        ),
+        "pages.help.wifiCardTitle": "Карточка Wi-Fi",
+        "pages.help.wifiCardBody": (
+            "Макеты A5 и A6 держат крупный контрастный код, фразу «откройте камеру» и имя сети. "
+            "Пароль можно скрыть. Перед печатью проверьте, что блок помещается на лист."
+        ),
         "pages.help.disclaimer": "Оценка не является гарантией сканирования.",
         "pages.help.uniqueTitle": "Как считаются уникальные сканы",
         "pages.help.uniqueBody": (
@@ -231,6 +246,24 @@ MESSAGES: dict[str, dict[str, str]] = {
             "A starting guide for a card or a flyer is a side of at least 2 cm. "
             "Beyond that the size grows with the reading distance. "
             "This is not a camera measurement and it is not a guarantee."
+        ),
+        "pages.help.gostTitle": "GOST payment",
+        "pages.help.gostBody": (
+            "The ST00012 string is built in the browser. Before a print run, open the code "
+            "in a bank app and compare the recipient, the account, and the amount. "
+            "The details are not sent to the server."
+        ),
+        "pages.help.sbpTitle": "SBP is a bank link only",
+        "pages.help.sbpBody": (
+            "The service does not connect SBP and does not issue a QR_ID. "
+            "Only a link the bank already gave you is accepted. "
+            "The link is not built from payment details."
+        ),
+        "pages.help.wifiCardTitle": "Wi-Fi card",
+        "pages.help.wifiCardBody": (
+            "The A5 and A6 sheets keep a large high-contrast code, the line about opening "
+            "the camera, and the network name. The password can stay hidden. "
+            "Check that the block fits the sheet before printing."
         ),
         "pages.help.disclaimer": "The score is not a guarantee that a camera will scan the code.",
         "pages.help.uniqueTitle": "How a unique scan is counted",
