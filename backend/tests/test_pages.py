@@ -17,7 +17,8 @@ def test_indexable_pages_and_english_switch():
     assert landing.status_code == 200
     text = landing.content.decode()
     assert "динамические коды" in text
-    assert "X-Robots-Tag" not in landing
+    assert landing["X-Robots-Tag"] == "noindex, nofollow"
+    assert 'name="robots" content="noindex, nofollow"' in text
     english = client.get("/?lang=en")
     english_text = english.content.decode()
     assert "static and dynamic codes" in english_text
@@ -44,7 +45,9 @@ def test_robots_and_sitemap_skip_the_app():
     robots = client.get("/robots.txt")
     assert robots.status_code == 200
     body = robots.content.decode()
+    assert "Disallow: /" in body
     assert "Disallow: /app/" in body
+    assert "Disallow: /support/" in body
     assert "Disallow: /staff-console/" in body
     assert "Disallow: /r/" in body
     assert "Disallow: /s/" in body

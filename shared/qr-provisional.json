@@ -54,6 +54,16 @@
   "siteCounters": false,
   "dataRegion": "",
   "licenseId": "",
+  "publicIndex": false,
+  "supportIntake": false,
+  "loadThresholdsApproved": false,
+  "loadSmoke": {
+    "generateCount": 20,
+    "redirectCount": 20,
+    "bulkRows": 5,
+    "generateMaxMs": 0,
+    "redirectMaxMs": 0
+  },
   "subjectResponseDays": 10,
   "reviewPositiveFrom": 4,
   "barcodeSymbologies": ["ean13", "ean8", "upca", "code128", "code39", "itf"],

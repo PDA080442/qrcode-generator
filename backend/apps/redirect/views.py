@@ -213,6 +213,8 @@ def embed_code(request, key: str):
 
 
 def status_page(request):
+    import shutil
+
     from django.db import connection
 
     ok = True
@@ -221,10 +223,24 @@ def status_page(request):
     except Exception:
         ok = False
     queue = settings.QUEUE_BACKEND if settings.QUEUE_BACKEND in {"inline", "celery"} else "other"
+    disk_free = None
+    if settings.STORAGE_BACKEND == "local" and settings.STORAGE_LOCAL_ROOT:
+        try:
+            disk_free = shutil.disk_usage(settings.STORAGE_LOCAL_ROOT).free
+        except OSError:
+            disk_free = None
     response = _page(
         request,
         "status_page.html",
-        {"ok": ok, "queue": queue, "channel": bool(settings.STATUS_CHANNEL.strip())},
+        {
+            "ok": ok,
+            "queue": queue,
+            "channel": bool(settings.STATUS_CHANNEL.strip()),
+            "storage": settings.STORAGE_BACKEND,
+            "disk_free": disk_free,
+            "log_max_bytes": settings.LOG_MAX_BYTES,
+            "log_backup_count": settings.LOG_BACKUP_COUNT,
+        },
         200 if ok else 503,
     )
     return response

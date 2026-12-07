@@ -101,6 +101,20 @@ a {
   gap: var(--space-3);
 }
 
+form label {
+  display: block;
+}
+
+input,
+textarea,
+button {
+  max-width: 100%;
+}
+
+input[type="file"] {
+  width: 100%;
+}
+
 @media (max-width: 600px) {
   header,
   main,

@@ -134,6 +134,8 @@ class SecurityHeadersMiddleware:
 
     @staticmethod
     def _noindex(path: str) -> bool:
+        if not settings.PUBLIC_INDEX:
+            return True
         return (
             path == "/app"
             or path.startswith("/app/")

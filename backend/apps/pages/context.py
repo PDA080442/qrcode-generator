@@ -25,4 +25,7 @@ def pages(request):
         "payment_recipient": settings.PAYMENT_RECIPIENT,
         "payment_inn": settings.PAYMENT_INN,
         "data_region": settings.DATA_REGION,
+        "public_index": settings.PUBLIC_INDEX,
+        "support_intake": settings.SUPPORT_INTAKE,
+        "response_days": settings.SUBJECT_RESPONSE_DAYS,
     }

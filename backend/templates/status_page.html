@@ -17,4 +17,12 @@
   {% else %}
     <p>{% t 'pages.status.channelOff' %}</p>
   {% endif %}
+  <p>{% t 'pages.status.instance' %}</p>
+  <p>{% t 'pages.status.storage' %} {{ storage }}</p>
+  {% if disk_free is not None %}
+    <p>{% t 'pages.status.disk' %} {{ disk_free }}</p>
+  {% else %}
+    <p>{% t 'pages.status.diskUnknown' %}</p>
+  {% endif %}
+  <p>{% t 'pages.status.logs' %} {{ log_max_bytes }} / {{ log_backup_count }}</p>
 {% endblock %}

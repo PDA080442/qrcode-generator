@@ -12,12 +12,12 @@ import { I18nProvider } from "../i18n/I18nProvider";
 import { EditorScreen } from "./screens";
 import { ThemeProvider } from "./theme";
 
-function installMatchMedia() {
+function installMatchMedia(reduced = false) {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     configurable: true,
-    value: () => ({
-      matches: false,
+    value: (query: string) => ({
+      matches: reduced && query.includes("prefers-reduced-motion"),
       media: "",
       onchange: null,
       addListener() {},
@@ -79,5 +79,30 @@ describe("studio fallback", () => {
       ),
       null,
     );
+  });
+
+  it("keeps the flat preview when the system asks for less motion", async () => {
+    cleanup();
+    installMatchMedia(true);
+    render(
+      <I18nProvider>
+        <ThemeProvider>
+          <EditorScreen />
+        </ThemeProvider>
+      </I18nProvider>,
+    );
+    assert.equal(document.documentElement.dataset.motion, "reduce");
+    await waitFor(() => {
+      assert.ok(document.querySelector(".stage svg"));
+    });
+    fireEvent.change(screen.getByLabelText("Режим сцены"), {
+      target: { value: "studio" },
+    });
+    assert.ok(
+      screen.getByText(
+        "Объёмный вид недоступен. Плоская схема, поля и скачивание остаются.",
+      ),
+    );
+    assert.ok(document.querySelector(".stage svg"));
   });
 });

@@ -10,6 +10,9 @@
     <meta property="og:description" content="{% t 'pages.landing.description' %}" />
     <meta property="og:image" content="{{ og_image }}" />
     <meta property="og:type" content="website" />
+    {% if not public_index %}
+      <meta name="robots" content="noindex, nofollow" />
+    {% endif %}
     <link rel="stylesheet" href="{% static 'blueprint.css' %}" />
     <link rel="stylesheet" href="{% static 'fonts.css' %}" />
     <link rel="stylesheet" href="{% static 'site.css' %}" />

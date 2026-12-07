@@ -33,7 +33,9 @@ for key in \
   SITE_COUNTERS \
   REVIEWS_PUBLISHED \
   LEADS_ENABLED \
-  SHOWCASE_COUNTER
+  SHOWCASE_COUNTER \
+  PUBLIC_INDEX \
+  SUPPORT_INTAKE
 do
   grep -q "^${key}=false$" "$example"
 done

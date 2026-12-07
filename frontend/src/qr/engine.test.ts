@@ -114,6 +114,44 @@ describe("raster round trip", () => {
     expect(svg.startsWith("<?xml")).toBe(true);
     expect(svg.includes("watermark")).toBe(false);
   });
+
+  it("round-trips the short payload kinds", async () => {
+    const samples: Array<[string, Record<string, string>]> = [
+      ["text", { text: "phase14" }],
+      ["url", { url: "https://example.com/p" }],
+      ["email", { email: "a@example.com", subject: "s", body: "b" }],
+      ["tel", { phone: "+79991234567" }],
+      ["sms", { phone: "+79991234567", body: "hi" }],
+      ["geo", { lat: "55.750000", lon: "37.610000" }],
+      ["wifi", { ssid: "lab", password: "secret12", security: "WPA" }],
+      [
+        "event",
+        {
+          summary: "Meet",
+          start: "20260101T120000Z",
+          end: "20260101T130000Z",
+        },
+      ],
+      [
+        "crypto",
+        {
+          coin: "bitcoin",
+          address: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        },
+      ],
+      ["gs1", { gtin: "0001234560001" }],
+      ["mark", { text: "local-mark" }],
+      ["social", { preset: "telegram", value: "qr_lab" }],
+      ["vcard", { name: "Ada" }],
+    ];
+    for (const [kind, fields] of samples) {
+      const text = await buildPayload(kind, fields);
+      const matrix = encodeMatrix(text);
+      const raster = rasterRgba(matrix, defaultStyle(), 512);
+      const decoded = jsQR(raster.data, raster.width, raster.height)?.data;
+      expect(decoded, kind).toBe(text);
+    }
+  });
 });
 
 function decodePngish(bytes: Uint8Array): {

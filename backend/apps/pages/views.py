@@ -82,6 +82,59 @@ def help_page(request):
     return render(request, "help.html")
 
 
+def support_page(request):
+    from infrastructure.inspect import inspector_from_settings
+    from infrastructure.storage import storage_from_settings
+
+    closed = not settings.SUPPORT_INTAKE
+    stored = False
+    invalid = False
+    if request.method == "POST":
+        if closed:
+            response = render(
+                request,
+                "support.html",
+                {"closed": True, "stored": False, "invalid": False},
+                status=403,
+            )
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            return response
+        device = (request.POST.get("device") or "").strip()
+        system = (request.POST.get("os") or "").strip()
+        note = (request.POST.get("note") or "").strip()
+        upload = request.FILES.get("code")
+        data = upload.read() if upload is not None else b""
+        if (
+            not device
+            or len(device) > 80
+            or not system
+            or len(system) > 80
+            or len(note) > 400
+            or not data
+        ):
+            invalid = True
+        else:
+            try:
+                _status, cleaned, content_type = inspector_from_settings().scan(data, "image/png")
+            except ValueError:
+                invalid = True
+            else:
+                import secrets
+
+                key = f"support/{secrets.token_hex(16)}.png"
+                storage_from_settings().put(key, cleaned, content_type)
+                meta = f"device={device}\nos={system}\nnote={note}\n".encode()
+                storage_from_settings().put(key + ".txt", meta, "text/plain")
+                stored = True
+    response = render(
+        request,
+        "support.html",
+        {"closed": closed and request.method == "POST", "stored": stored, "invalid": invalid},
+    )
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
 def api_guide(request):
     response = render(request, "api_guide.html")
     response["X-Robots-Tag"] = "noindex, nofollow"
@@ -112,10 +165,11 @@ def errors_page(request):
 
 def robots(request):
     base = public_base(request)
+    crawl = "Allow: /" if settings.PUBLIC_INDEX else "Disallow: /"
     body = "\n".join(
         [
             "User-agent: *",
-            "Allow: /",
+            crawl,
             "Disallow: /app/",
             "Disallow: /api/",
             "Disallow: /limits/",
@@ -125,6 +179,7 @@ def robots(request):
             "Disallow: /p/",
             "Disallow: /e/",
             "Disallow: /status/",
+            "Disallow: /support/",
             "Disallow: /n/",
             "Disallow: /metrics",
             "Disallow: /healthz",

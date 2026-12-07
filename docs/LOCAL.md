@@ -70,6 +70,8 @@ sh deploy/up.sh
 
 Проверка файлов поставки без контейнеров: `sh deploy/check-onprem.sh`.
 
+Кандидат к выпуску, чеклист и то, что ещё не сделано, — `docs/launch/LAUNCH.md`. Публичного открытия нет.
+
 ## Docker: staging и production
 
 Из корня репозитория, с заполненным `.env`:

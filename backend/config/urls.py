@@ -36,6 +36,7 @@ urlpatterns = [
     path("legal/rights/", pages.rights, name="rights"),
     path("legal/cookies/", pages.cookies, name="cookies"),
     path("help/", pages.help_page, name="help"),
+    path("support/", pages.support_page, name="support"),
     path("api/v1/guide/", pages.api_guide, name="api-guide"),
     path("limits/", pages.limits_page, name="limits"),
     path("errors/", pages.errors_page, name="errors"),

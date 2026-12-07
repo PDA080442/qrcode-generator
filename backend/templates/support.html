@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.support.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="{% t 'pages.support.lead' %}" />
+{% endblock %}
+{% block content %}
+  <article class="sheet">
+    <h1>{% t 'pages.support.title' %}</h1>
+    <p>{% t 'pages.meta.notLegal' %}</p>
+    <p>{% t 'pages.support.lead' %}</p>
+    <p>{% t 'pages.support.days' %} {{ response_days }}</p>
+    {% if stored %}
+      <p role="status">{% t 'pages.support.stored' %}</p>
+    {% endif %}
+    {% if closed %}
+      <p role="status">{% t 'pages.support.closed' %}</p>
+    {% endif %}
+    {% if invalid %}
+      <p role="alert">{% t 'pages.support.invalid' %}</p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'support' %}">
+      {% csrf_token %}
+      <label>
+        {% t 'pages.support.device' %}
+        <input name="device" maxlength="80" required {% if not support_intake %}disabled{% endif %} />
+      </label>
+      <label>
+        {% t 'pages.support.os' %}
+        <input name="os" maxlength="80" required {% if not support_intake %}disabled{% endif %} />
+      </label>
+      <label>
+        {% t 'pages.support.note' %}
+        <textarea name="note" maxlength="400" {% if not support_intake %}disabled{% endif %}></textarea>
+      </label>
+      <label>
+        {% t 'pages.support.file' %}
+        <input name="code" type="file" accept="image/png" {% if not support_intake %}disabled{% endif %} />
+      </label>
+      <button type="submit" {% if not support_intake %}disabled{% endif %}>{% t 'pages.support.send' %}</button>
+    </form>
+  </article>
+{% endblock %}

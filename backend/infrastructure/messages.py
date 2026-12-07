@@ -74,6 +74,35 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Политика, оферта и порядок обращений — черновики до проверки юристом. "
             "Сбор событий и публичная регистрация остаются выключенными."
         ),
+        "pages.help.supportTitle": "Поддержка",
+        "pages.help.supportBody": (
+            "Почтовый ящик поддержки не объявлен. Адрес берётся из PROJECT_CONTACT_EMAIL "
+            "и может быть пустым. Срок ответа — черновое число из конфигурации, не договор."
+        ),
+        "pages.help.fallbackTitle": "Без объёмного вида",
+        "pages.help.fallbackBody": (
+            "Если нет WebGL или система просит меньше движения, остаются плоская схема, "
+            "поля и скачивание. Проверка на бюджетном телефоне и в Safari — у владельца."
+        ),
+        "pages.help.launchTitle": "Публичное открытие",
+        "pages.help.launchBody": (
+            "Сборка не открыта публично. Регистрация, сбор, лиды, отзывы, счётчики "
+            "и приём платежей выключены. Индексация витрины тоже выключена."
+        ),
+        "pages.support.title": "Сообщение о сбое",
+        "pages.support.lead": (
+            "Форма принимает файл кода, устройство и систему. Пока приём выключен, "
+            "запись не создаётся. Ящик поддержки не назначен."
+        ),
+        "pages.support.device": "Устройство",
+        "pages.support.os": "Система",
+        "pages.support.note": "Что произошло",
+        "pages.support.file": "Файл кода",
+        "pages.support.send": "Отправить",
+        "pages.support.closed": "Приём сообщений выключен. Файл не сохранён.",
+        "pages.support.stored": "Файл записан в хранилище этого экземпляра.",
+        "pages.support.invalid": "Проверьте файл, устройство и систему.",
+        "pages.support.days": "Черновой срок ответа, дней:",
         "pages.help.disclaimer": "Оценка не является гарантией сканирования.",
         "pages.help.uniqueTitle": "Как считаются уникальные сканы",
         "pages.help.uniqueBody": (
@@ -150,6 +179,13 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.status.down": "База не отвечает.",
         "pages.status.channelOn": "Канал оповещения задан.",
         "pages.status.channelOff": "Канал оповещения не задан.",
+        "pages.status.instance": (
+            "Служебная страница этого экземпляра. Публичной витрины статуса нет."
+        ),
+        "pages.status.storage": "Хранилище:",
+        "pages.status.disk": "Свободно байт на диске хранилища:",
+        "pages.status.diskUnknown": "Диск хранилища не измерен.",
+        "pages.status.logs": "Ротация журнала, байт и число файлов:",
         "errors.forms_closed": "Сбор данных выключен",
         "errors.analytics_off": "Сбор событий выключен",
         "pages.place.title": "Место сканирования",
@@ -291,6 +327,35 @@ MESSAGES: dict[str, dict[str, str]] = {
             "The policy, the offer, and the appeal steps are drafts until a lawyer reviews them. "
             "Event collection and public registration stay off."
         ),
+        "pages.help.supportTitle": "Support",
+        "pages.help.supportBody": (
+            "No support mailbox is announced. The address comes from PROJECT_CONTACT_EMAIL "
+            "and may be empty. The response window is a draft number, not a contract."
+        ),
+        "pages.help.fallbackTitle": "Without the spatial view",
+        "pages.help.fallbackBody": (
+            "Without WebGL, or when the system asks for less motion, the flat drawing, "
+            "the fields, and the download stay. A budget phone and Safari stay with the owner."
+        ),
+        "pages.help.launchTitle": "Public opening",
+        "pages.help.launchBody": (
+            "This build is not publicly open. Registration, collection, leads, reviews, "
+            "counters, and payments stay off. Indexing of the public pages stays off too."
+        ),
+        "pages.support.title": "Bug report",
+        "pages.support.lead": (
+            "The form takes a code file, a device, and a system. While intake is off, "
+            "nothing is stored. No support mailbox is assigned."
+        ),
+        "pages.support.device": "Device",
+        "pages.support.os": "System",
+        "pages.support.note": "What happened",
+        "pages.support.file": "Code file",
+        "pages.support.send": "Send",
+        "pages.support.closed": "Intake is off. The file was not stored.",
+        "pages.support.stored": "The file was written to this instance's storage.",
+        "pages.support.invalid": "Check the file, the device, and the system.",
+        "pages.support.days": "Draft response window, days:",
         "pages.help.disclaimer": "The score is not a guarantee that a camera will scan the code.",
         "pages.help.uniqueTitle": "How a unique scan is counted",
         "pages.help.uniqueBody": (
@@ -369,6 +434,13 @@ MESSAGES: dict[str, dict[str, str]] = {
         "pages.status.down": "The database does not answer.",
         "pages.status.channelOn": "An alert channel is set.",
         "pages.status.channelOff": "An alert channel is not set.",
+        "pages.status.instance": (
+            "This is a service page for this instance. There is no public status site."
+        ),
+        "pages.status.storage": "Storage:",
+        "pages.status.disk": "Free bytes on the storage disk:",
+        "pages.status.diskUnknown": "The storage disk was not measured.",
+        "pages.status.logs": "Log rotation, bytes and file count:",
         "errors.forms_closed": "Data collection is off",
         "errors.analytics_off": "Event collection is off",
         "pages.place.title": "Scan location",
