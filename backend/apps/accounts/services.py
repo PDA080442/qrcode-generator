@@ -19,7 +19,6 @@ from django.core.signing import BadSignature, SignatureExpired, dumps, loads
 from django.utils import timezone
 
 from apps.accounts.models import (
-    Consent,
     LoginAttempt,
     OneTimeToken,
     RefreshToken,
@@ -103,9 +102,12 @@ def clear_failures(email: str) -> None:
     LoginAttempt.objects.filter(email=email).delete()
 
 
-def register_public(email: str, password: str, locale: str) -> str:
+def register_public(email: str, password: str, locale: str, consents: dict | None = None) -> str:
     if not settings.PUBLIC_SIGNUP:
         return "closed"
+    agreed = consents or {}
+    if agreed.get("registration") is not True:
+        return "consent"
     if User.objects.filter(email__iexact=email, status="deleted").exists():
         return "email"
     if User.objects.filter(email__iexact=email).exists():
@@ -113,6 +115,11 @@ def register_public(email: str, password: str, locale: str) -> str:
     if not check_password_rules(password):
         return "password"
     user = User.objects.create_user(email, password, status="pending", is_active=False)
+    from apps.accounts.legal import record_consent
+
+    record_consent(user, "registration", True, "register")
+    record_consent(user, "analytics", bool(agreed.get("analytics")), "register")
+    record_consent(user, "mailing", bool(agreed.get("mailing")), "register")
     token = _issue("confirm", user.email, user)
     send_token_mail(locale, "confirm", user.email, token)
     return "ok"
@@ -304,7 +311,9 @@ def delete_account(user: User, password: str) -> str:
     Tag.objects.filter(owner=user).delete()
     DesignTemplate.objects.filter(owner=user).delete()
     OneTimeToken.objects.filter(user=user).delete()
-    Consent.objects.filter(user=user).delete()
+    from apps.accounts.legal import release_subject
+
+    release_subject(user)
     revoke_all(user)
     LoginAttempt.objects.filter(email__iexact=user.email).delete()
     user.email = f"deleted-{user.pk}@invalid"

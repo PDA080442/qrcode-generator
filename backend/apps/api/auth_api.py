@@ -35,9 +35,21 @@ from infrastructure.errors import error_response
 from infrastructure.messages import locale_from_request
 
 
+class ConsentChoice(Schema):
+    registration: bool = False
+    analytics: bool = False
+    mailing: bool = False
+
+
 class Credentials(Schema):
     email: str
     password: str
+
+
+class RegisterIn(Schema):
+    email: str
+    password: str
+    consents: ConsentChoice | None = None
 
 
 class TokenIn(Schema):
@@ -118,7 +130,7 @@ def register(api) -> None:
         return _profile(user)
 
     @api.post("/auth/register")
-    def sign_up(request, body: Credentials):
+    def sign_up(request, body: RegisterIn):
         if not settings.PUBLIC_SIGNUP:
             return error_response(
                 request,
@@ -128,7 +140,26 @@ def register(api) -> None:
             )
         if not csrf_ok(request):
             return error_response(request, 403)
-        result = register_public(body.email, body.password, locale_from_request(request))
+        chosen = body.consents
+        consents = {
+            "registration": bool(chosen and chosen.registration),
+            "analytics": bool(chosen and chosen.analytics),
+            "mailing": bool(chosen and chosen.mailing),
+        }
+        result = register_public(
+            body.email,
+            body.password,
+            locale_from_request(request),
+            consents,
+        )
+        if result == "consent":
+            return error_response(
+                request,
+                422,
+                message_key="errors.consent_required",
+                code="consent_required",
+                fields={"registration": "required"},
+            )
         if result == "password":
             return error_response(request, 422, fields={"password": "invalid"})
         if result == "email":

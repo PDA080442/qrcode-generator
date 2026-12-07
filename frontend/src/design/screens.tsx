@@ -260,6 +260,13 @@ export function HelpScreen() {
       >
         {t("help.wifiCardBody")}
       </HelpTip>
+      <HelpTip
+        label={t("help.open")}
+        title={t("help.rightsTitle")}
+        href="/help/#rights"
+      >
+        {t("help.rightsBody")}
+      </HelpTip>
       <p>{t("help.disclaimer")}</p>
     </div>
   );

@@ -50,6 +50,10 @@ export function AccountScreen() {
   const [metrika, setMetrika] = useState(false);
   const [mfaTicket, setMfaTicket] = useState("");
   const [mfaCode, setMfaCode] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [analyticsConsent, setAnalyticsConsent] = useState(false);
+  const [mailConsent, setMailConsent] = useState(false);
+  const [appeal, setAppeal] = useState("");
 
   async function reload(nextQuery = query, nextFolder = folder) {
     const params = new URLSearchParams();
@@ -69,7 +73,18 @@ export function AccountScreen() {
       .then(async (next) => {
         if (!live) return;
         setSession(next);
-        if (next.authenticated) await reload();
+        if (next.authenticated) {
+          await reload();
+          const me = await api("/api/v1/me");
+          if (!live || !me.ok) return;
+          const body = (await me.json()) as {
+            displayName?: string;
+            consents?: { analytics?: boolean; mailing?: boolean };
+          };
+          setDisplayName(body.displayName ?? "");
+          setAnalyticsConsent(Boolean(body.consents?.analytics));
+          setMailConsent(Boolean(body.consents?.mailing));
+        }
       })
       .catch(() => {
         if (live) setSession(CLOSED);
@@ -183,6 +198,13 @@ export function AccountScreen() {
       <section className="stack" aria-labelledby="account-title">
         <h1 id="account-title">{t("account.login")}</h1>
         <p>{t("account.signupClosed")}</p>
+        <p>
+          <a href="/legal/privacy/">{t("account.legalPrivacy")}</a>
+          {" · "}
+          <a href="/legal/offer/">{t("account.legalOffer")}</a>
+          {" · "}
+          <a href="/legal/rights/">{t("account.legalRights")}</a>
+        </p>
         <form
           className="stack"
           onSubmit={(event) => {
@@ -480,6 +502,43 @@ export function AccountScreen() {
           }}
         />
       </label>
+      <h2>{t("account.meTitle")}</h2>
+      <p>{t("account.meLead")}</p>
+      <p>{t("account.consentOff")}</p>
+      <TextField
+        id="display-name"
+        label={t("account.meName")}
+        value={displayName}
+        onChange={setDisplayName}
+      />
+      <Button onClick={() => void saveName()}>{t("account.meSaveName")}</Button>
+      <SwitchField
+        label={t("account.consentAnalytics")}
+        checked={analyticsConsent}
+        onChange={(value) => void saveConsent("analytics", value)}
+      />
+      <SwitchField
+        label={t("account.consentMailing")}
+        checked={mailConsent}
+        onChange={(value) => void saveConsent("mailing", value)}
+      />
+      <TextField
+        id="appeal-note"
+        label={t("account.meAppeal")}
+        value={appeal}
+        onChange={setAppeal}
+      />
+      <Button onClick={() => void sendAppeal()}>
+        {t("account.meAppealSend")}
+      </Button>
+      <p>
+        <a href="/api/v1/me/export">{t("account.meExport")}</a>
+      </p>
+      <p>
+        <a href="/legal/privacy/">{t("account.legalPrivacy")}</a>
+        {" · "}
+        <a href="/legal/rights/">{t("account.legalRights")}</a>
+      </p>
       <Warning title={t("account.deleteTitle")}>
         {t("account.deleteBody")}
       </Warning>
@@ -544,6 +603,36 @@ export function AccountScreen() {
     setError("");
     setNotice(t("account.shortSaved"));
     setShortSlug("");
+  }
+
+  async function saveName() {
+    const response = await api("/api/v1/me", {
+      method: "PATCH",
+      body: JSON.stringify({ displayName }),
+    });
+    setNotice(response.ok ? t("account.meSaveName") : "");
+    setError(response.ok ? "" : t("warn.generic"));
+  }
+
+  async function saveConsent(kind: "analytics" | "mailing", granted: boolean) {
+    if (kind === "analytics") setAnalyticsConsent(granted);
+    else setMailConsent(granted);
+    const response = await api("/api/v1/me/consents", {
+      method: "POST",
+      body: JSON.stringify({ kind, granted }),
+    });
+    setError(response.ok ? "" : t("warn.generic"));
+    setNotice(response.ok ? t("account.consentOff") : "");
+  }
+
+  async function sendAppeal() {
+    const response = await api("/api/v1/me/appeals", {
+      method: "POST",
+      body: JSON.stringify({ note: appeal, kind: "appeal" }),
+    });
+    setNotice(response.ok ? t("account.meAppealSent") : "");
+    setError(response.ok ? "" : t("warn.generic"));
+    if (response.ok) setAppeal("");
   }
 
   async function removeAccount() {

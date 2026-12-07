@@ -48,6 +48,12 @@
   "paymentHost": "qr.nspk.ru",
   "reviewsPublished": false,
   "leadsEnabled": false,
+  "publicSignup": false,
+  "analyticsCollection": false,
+  "paymentsEnabled": false,
+  "siteCounters": false,
+  "dataRegion": "",
+  "subjectResponseDays": 10,
   "reviewPositiveFrom": 4,
   "barcodeSymbologies": ["ean13", "ean8", "upca", "code128", "code39", "itf"],
   "wifiSheets": {

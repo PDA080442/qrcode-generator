@@ -10,6 +10,16 @@
   <p>{% t 'pages.meta.notLegal' %}</p>
   <p>{% t 'pages.offer.lead' %}</p>
   <p>{% t 'pages.offer.body' %}</p>
-  <p><a href="{% url 'help' %}">{% t 'pages.landing.help' %}</a></p>
+  {% if payments_enabled %}
+    <p>{% t 'pages.offer.paymentsOn' %}</p>
+  {% else %}
+    <p>{% t 'pages.offer.paymentsOff' %}</p>
+  {% endif %}
+  {% if payment_recipient or payment_inn %}
+    <p>{{ payment_recipient }} {{ payment_inn }}</p>
+  {% else %}
+    <p>{% t 'pages.offer.requisitesMissing' %}</p>
+  {% endif %}
+  <p><a href="{% url 'privacy' %}">{% t 'pages.landing.privacy' %}</a></p>
   </article>
 {% endblock %}

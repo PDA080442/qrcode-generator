@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.accounts.models import Consent, User
+from apps.accounts.models import Consent, SubjectRequest, User
 
 admin.site.site_header = "QR"
 
@@ -18,3 +18,9 @@ class UserAdmin(admin.ModelAdmin):
 class ConsentAdmin(admin.ModelAdmin):
     list_display = ("kind", "granted", "source", "recorded_at")
     readonly_fields = ("user", "kind", "granted", "source", "recorded_at")
+
+
+@admin.register(SubjectRequest)
+class SubjectRequestAdmin(admin.ModelAdmin):
+    list_display = ("kind", "status", "due_at", "created_at")
+    readonly_fields = ("user", "kind", "status", "detail", "created_at", "due_at")

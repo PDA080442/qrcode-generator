@@ -127,6 +127,7 @@ def _mount() -> None:
     from apps.api.cabinet_api import register as register_cabinet
     from apps.api.developer_api import register as register_developer
     from apps.api.dynamic_api import register as register_dynamic
+    from apps.api.me_api import register as register_me
     from apps.api.orgs_api import register as register_orgs
     from apps.api.public_api import register as register_public
     from apps.api.rf_api import register as register_rf
@@ -139,6 +140,7 @@ def _mount() -> None:
     register_developer(api)
     register_public(api)
     register_rf(api)
+    register_me(api)
 
 
 _mount()

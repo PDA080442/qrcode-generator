@@ -89,8 +89,11 @@ export function AnalyticsScreen() {
     <div className="stack">
       <h1>{t("analytics.title")}</h1>
       {paused ? <p>{t("analytics.paused")}</p> : null}
+      <p>{t("analytics.consentNote")}</p>
       <p>
         <a href="/help/#unique">{t("analytics.method")}</a>
+        {" · "}
+        <a href="/legal/privacy/">{t("account.legalPrivacy")}</a>
       </p>
       {ready && !authed ? <p>{t("analytics.needLogin")}</p> : null}
       {paused ? (

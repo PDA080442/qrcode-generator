@@ -13,8 +13,16 @@ def _absolute(request, path: str) -> str:
 
 
 def pages(request):
+    choice = request.COOKIES.get("qr_cookies", "")
+    if choice not in {"necessary", "counters"}:
+        choice = ""
     return {
         "locale": locale_from_request(request),
         "contact_email": settings.PROJECT_CONTACT_EMAIL,
         "og_image": _absolute(request, static("og.png")),
+        "cookie_choice": choice,
+        "payments_enabled": settings.PAYMENTS_ENABLED,
+        "payment_recipient": settings.PAYMENT_RECIPIENT,
+        "payment_inn": settings.PAYMENT_INN,
+        "data_region": settings.DATA_REGION,
     }

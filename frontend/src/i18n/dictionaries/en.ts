@@ -94,6 +94,9 @@ export const en = {
     sbpTitle: "SBP is a bank link only",
     sbpBody:
       "The service does not connect SBP and does not issue a QR_ID. Only a link the bank already gave you is accepted. The link is not built from payment details.",
+    rightsTitle: "Data and consents",
+    rightsBody:
+      "The policy, the offer, and appeals are drafts. Event collection and public registration stay off.",
     wifiCardTitle: "Wi-Fi card",
     wifiCardBody:
       "The A5 and A6 sheets keep a large high-contrast code, the line “open the camera”, and the network name. The password can stay hidden. Check that the block fits the sheet before printing.",
@@ -397,6 +400,22 @@ export const en = {
     empty: "There are no sheets yet.",
     signupClosed:
       "Public registration is closed. A staff member issues the account.",
+    legalPrivacy: "Privacy policy",
+    legalOffer: "Offer",
+    legalRights: "Data-subject rights",
+    meTitle: "My data",
+    meLead:
+      "A consent is written to the journal. It does not turn on event collection, leads, reviews, or payments.",
+    meName: "Display name",
+    meSaveName: "Save the name",
+    meExport: "Download my data",
+    meAppeal: "Request text",
+    meAppealSend: "Send the request",
+    meAppealSent:
+      "The request is stored. The response time comes from configuration and a lawyer has not approved it.",
+    consentAnalytics: "Consent to scan analytics",
+    consentMailing: "Consent to mailing",
+    consentOff: "Recording a consent does not start collection.",
     login: "Sign in",
     email: "Email",
     password: "Password",
@@ -518,6 +537,8 @@ export const en = {
     empty: "There are no events in the selected period.",
     paused:
       "Event collection is off. Configuration turns it on after the policy and the notice.",
+    consentNote:
+      "A consent in the cabinet does not start collection. The policy is a draft until a lawyer reviews it.",
     method: "How unique scans are counted",
     total: "Total",
     unique: "Unique",

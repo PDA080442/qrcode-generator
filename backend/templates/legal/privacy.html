@@ -10,6 +10,16 @@
   <p>{% t 'pages.meta.notLegal' %}</p>
   <p>{% t 'pages.privacy.lead' %}</p>
   <p>{% t 'pages.privacy.body' %}</p>
-  <p><a href="{% url 'help' %}">{% t 'pages.landing.help' %}</a></p>
+  {% for section in sections %}
+    <h2>{{ section.title }}</h2>
+    {% for paragraph in section.paragraphs %}
+      <p>{{ paragraph }}</p>
+    {% endfor %}
+  {% endfor %}
+  <p>
+    <a href="{% url 'rights' %}">{% t 'pages.rights.title' %}</a>
+    <a href="{% url 'offer' %}">{% t 'pages.landing.offer' %}</a>
+    <a href="{% url 'help' %}">{% t 'pages.landing.help' %}</a>
+  </p>
   </article>
 {% endblock %}

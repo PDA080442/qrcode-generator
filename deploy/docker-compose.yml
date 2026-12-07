@@ -25,7 +25,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    image: qr-backend:${APP_VERSION:-0.11.0}
+    image: qr-backend:${APP_VERSION:-0.12.0}
     env_file:
       - path: ../.env
         required: false
@@ -41,8 +41,12 @@ services:
       POSTGRES_PORT: "5432"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       PROJECT_CONTACT_EMAIL: ${PROJECT_CONTACT_EMAIL:-}
-      APP_VERSION: ${APP_VERSION:-0.11.0}
+      APP_VERSION: ${APP_VERSION:-0.12.0}
       PUBLIC_SIGNUP: "false"
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+      SITE_COUNTERS: ${SITE_COUNTERS:-false}
+      DATA_REGION: ${DATA_REGION:-}
+      SUBJECT_RESPONSE_DAYS: ${SUBJECT_RESPONSE_DAYS:-10}
       REDIRECT_KEY_ALPHABET: ${REDIRECT_KEY_ALPHABET:-23456789abcdefghjkmnpqrstuvwxyz}
       REDIRECT_KEY_LENGTH: ${REDIRECT_KEY_LENGTH:-8}
       REDIRECT_STATUS: ${REDIRECT_STATUS:-302}
@@ -132,7 +136,7 @@ services:
   nginx:
     build:
       context: ./nginx
-    image: qr-nginx:${APP_VERSION:-0.11.0}
+    image: qr-nginx:${APP_VERSION:-0.12.0}
     environment:
       TLS_MODE: ${TLS_MODE:-off}
       WWW_REDIRECT: ${WWW_REDIRECT:-false}
@@ -159,7 +163,7 @@ services:
     restart: unless-stopped
 
   celery:
-    image: qr-backend:${APP_VERSION:-0.11.0}
+    image: qr-backend:${APP_VERSION:-0.12.0}
     profiles: ["queue"]
     entrypoint: ["celery", "-A", "infrastructure.celery_app:app", "worker", "--loglevel=INFO"]
     env_file:

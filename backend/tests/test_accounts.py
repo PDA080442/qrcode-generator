@@ -76,7 +76,11 @@ def test_signup_flow_when_the_flag_is_on():
     created = post(
         client,
         "/api/v1/auth/register",
-        {"email": "new@example.com", "password": PASSWORD},
+        {
+            "email": "new@example.com",
+            "password": PASSWORD,
+            "consents": {"registration": True, "analytics": False, "mailing": False},
+        },
         token,
     )
     assert created.status_code == 200

@@ -69,6 +69,11 @@ MESSAGES: dict[str, dict[str, str]] = {
             "Макеты A5 и A6 держат крупный контрастный код, фразу «откройте камеру» и имя сети. "
             "Пароль можно скрыть. Перед печатью проверьте, что блок помещается на лист."
         ),
+        "pages.help.rightsTitle": "Данные и согласия",
+        "pages.help.rightsBody": (
+            "Политика, оферта и порядок обращений — черновики до проверки юристом. "
+            "Сбор событий и публичная регистрация остаются выключенными."
+        ),
         "pages.help.disclaimer": "Оценка не является гарантией сканирования.",
         "pages.help.uniqueTitle": "Как считаются уникальные сканы",
         "pages.help.uniqueBody": (
@@ -79,19 +84,34 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
         "pages.privacy.title": "Политика конфиденциальности",
         "pages.privacy.lead": (
-            "Текст политики ещё не подготовлен. Его нужно согласовать до начала "
-            "сбора персональных данных."
+            "Ниже черновик простым языком. Юрист его ещё не подписывал. "
+            "Публичная регистрация, сбор событий, лиды и приём платежей выключены."
         ),
         "pages.privacy.body": (
-            "Сейчас сервис не регистрирует пользователей и не собирает аналитику сканов. "
-            "Эта страница — заготовка, а не действующая политика."
+            "Срок хранения, регион и получатели задаются конфигурацией и остаются открытыми, "
+            "пока их не согласуют."
         ),
         "pages.offer.title": "Оферта",
         "pages.offer.lead": "Оферта ещё не опубликована. Приём платежей не ведётся.",
-        "pages.offer.body": (
-            "Текст договора появится до приёма денег, если платные планы будут включены. "
-            "Эта страница — заготовка."
+        "pages.offer.body": ("Реквизиты и тариф не заданы. Это заготовка, а не договор."),
+        "pages.offer.requisitesMissing": "Реквизиты приёма оплаты не заданы.",
+        "pages.offer.paymentsOff": "Приём платежей выключен.",
+        "pages.offer.paymentsOn": (
+            "Флаг приёма включён, но форма оплаты не подключена. Деньги не принимаются."
         ),
+        "pages.rights.title": "Права субъекта данных",
+        "pages.rights.lead": (
+            "Доступ, исправление, удаление и выгрузка описаны как процедура продукта. "
+            "Срок ответа — черновик из конфигурации, не заключение юриста."
+        ),
+        "pages.cookies.title": "Файлы сайта",
+        "pages.cookies.body": (
+            "Счётчики витрины не подключены. Выбор записывается в журнал согласий "
+            "и ничего не включает."
+        ),
+        "pages.cookies.necessary": "Только необходимые",
+        "pages.cookies.counters": "Разрешить счётчики, когда их включат",
+        "pages.cookies.off": "Скрипты Метрики, Google и Meta на страницу не ставятся.",
         "pages.meta.notLegal": "Текст не является юридическим документом.",
         "pages.contact.label": "Контакт",
         "pages.contact.missing": "Контакт проекта не задан.",
@@ -186,6 +206,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "errors.unauthorized": "Нужен вход",
         "errors.forbidden": "Недостаточно прав",
         "errors.signup_closed": "Публичная регистрация закрыта",
+        "errors.consent_required": "Для регистрации нужно отдельное согласие",
         "mail.confirmSubject": "Подтверждение почты",
         "mail.confirmBody": "Код подтверждения: {token}",
         "mail.resetSubject": "Сброс пароля",
@@ -265,6 +286,11 @@ MESSAGES: dict[str, dict[str, str]] = {
             "the camera, and the network name. The password can stay hidden. "
             "Check that the block fits the sheet before printing."
         ),
+        "pages.help.rightsTitle": "Data and consents",
+        "pages.help.rightsBody": (
+            "The policy, the offer, and the appeal steps are drafts until a lawyer reviews them. "
+            "Event collection and public registration stay off."
+        ),
         "pages.help.disclaimer": "The score is not a guarantee that a camera will scan the code.",
         "pages.help.uniqueTitle": "How a unique scan is counted",
         "pages.help.uniqueBody": (
@@ -275,19 +301,36 @@ MESSAGES: dict[str, dict[str, str]] = {
         ),
         "pages.privacy.title": "Privacy policy",
         "pages.privacy.lead": (
-            "The policy text is not written yet. It has to be agreed before any personal "
-            "data is collected."
+            "The text below is a plain-language draft. A lawyer has not signed it. "
+            "Public registration, event collection, leads, and payments stay off."
         ),
         "pages.privacy.body": (
-            "The service does not register users and does not collect scan analytics yet. "
-            "This page is a placeholder, not a policy in force."
+            "Retention, region, and recipients come from configuration and stay open "
+            "until they are agreed."
         ),
         "pages.offer.title": "Offer",
         "pages.offer.lead": "The offer is not published. Payments are not accepted.",
         "pages.offer.body": (
-            "The contract text will be published before any money is taken, if paid plans "
-            "are enabled. This page is a placeholder."
+            "Payment details and a price plan are not set. This is a draft, not a contract."
         ),
+        "pages.offer.requisitesMissing": "Payment details are not set.",
+        "pages.offer.paymentsOff": "Payment acceptance is off.",
+        "pages.offer.paymentsOn": (
+            "The acceptance flag is on, but no payment form is connected. Money is not taken."
+        ),
+        "pages.rights.title": "Data-subject rights",
+        "pages.rights.lead": (
+            "Access, correction, deletion, and export are a product procedure. "
+            "The response time is a draft from configuration, not a lawyer's conclusion."
+        ),
+        "pages.cookies.title": "Site files",
+        "pages.cookies.body": (
+            "Showcase counters are not connected. The choice is written to the consent journal "
+            "and turns nothing on."
+        ),
+        "pages.cookies.necessary": "Necessary only",
+        "pages.cookies.counters": "Allow counters when they are enabled",
+        "pages.cookies.off": "Metrika, Google, and Meta scripts are not placed on the page.",
         "pages.meta.notLegal": "This text is not a legal document.",
         "pages.contact.label": "Contact",
         "pages.contact.missing": "The project contact is not set.",
@@ -384,6 +427,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "errors.unauthorized": "Sign in is required",
         "errors.forbidden": "You do not have access",
         "errors.signup_closed": "Public registration is closed",
+        "errors.consent_required": "Registration needs its own consent",
         "mail.confirmSubject": "Confirm your email",
         "mail.confirmBody": "Confirmation code: {token}",
         "mail.resetSubject": "Reset your password",

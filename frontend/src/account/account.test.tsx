@@ -34,5 +34,8 @@ describe("closed public registration", () => {
       null,
     );
     assert.ok(screen.getByRole("button", { name: "Войти" }));
+    assert.ok(
+      screen.getByRole("link", { name: "Политика конфиденциальности" }),
+    );
   });
 });

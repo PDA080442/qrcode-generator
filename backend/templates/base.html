@@ -32,6 +32,19 @@
     <main>
       {% block content %}{% endblock %}
     </main>
+    {% if not cookie_choice %}
+      <aside class="cookie-banner" role="region" aria-label="{% t 'pages.cookies.title' %}">
+        <h2>{% t 'pages.cookies.title' %}</h2>
+        <p>{% t 'pages.cookies.body' %}</p>
+        <p>{% t 'pages.cookies.off' %}</p>
+        <form method="post" action="{% url 'cookies' %}">
+          {% csrf_token %}
+          <button type="submit" name="choice" value="necessary">{% t 'pages.cookies.necessary' %}</button>
+          <button type="submit" name="choice" value="counters">{% t 'pages.cookies.counters' %}</button>
+        </form>
+        <p><a href="{% url 'privacy' %}">{% t 'pages.landing.privacy' %}</a></p>
+      </aside>
+    {% endif %}
     <footer>
       {% if contact_email %}
         <p>{% t 'pages.contact.label' %}: {{ contact_email }}</p>

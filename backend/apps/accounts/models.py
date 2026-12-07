@@ -47,6 +47,7 @@ class User(AbstractUser):
     deleted_at = models.DateTimeField(null=True, blank=True)
     totp_secret = models.TextField(blank=True)
     totp_enabled = models.BooleanField(default=False)
+    display_name = models.CharField(max_length=80, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
@@ -101,7 +102,7 @@ class RecoveryCode(models.Model):
 
 
 class Consent(models.Model):
-    """Separate rows for registration, analytics, and mail. No toggle UI yet."""
+    """One row per choice: registration, analytics, mailing, or the cookie banner."""
 
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     kind = models.CharField(max_length=32)
@@ -111,3 +112,17 @@ class Consent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["user", "kind"])]
+
+
+class SubjectRequest(models.Model):
+    """A data-subject appeal. Email changes stay with a staff member."""
+
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    kind = models.CharField(max_length=16)
+    status = models.CharField(max_length=16, default="open")
+    detail = models.CharField(max_length=400, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    due_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["status", "due_at"])]

@@ -64,6 +64,12 @@ button,
 }
 
 h1,
+h2,
+p {
+  overflow-wrap: break-word;
+}
+
+h1,
 h2 {
   font-family: var(--font-display);
   font-weight: 500;
@@ -78,10 +84,31 @@ a {
   color: inherit;
 }
 
+.cookie-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.cookie-banner form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 @media (max-width: 600px) {
   header,
   main,
   footer {
     padding: var(--space-3);
+  }
+
+  h1 {
+    font-size: 1.5rem;
   }
 }

@@ -14,7 +14,7 @@ from django.urls import reverse
 from infrastructure.errors import error_response
 from infrastructure.metrics import render as render_metrics
 
-INDEXABLE_URLS = ("landing", "privacy", "offer", "help")
+INDEXABLE_URLS = ("landing", "privacy", "offer", "rights", "help")
 
 
 def public_base(request) -> str:
@@ -36,11 +36,46 @@ def landing(request):
 
 
 def privacy(request):
-    return render(request, "legal/privacy.html")
+    from apps.pages.legal_text import sections
+    from infrastructure.messages import locale_from_request
+
+    return render(
+        request,
+        "legal/privacy.html",
+        {"sections": sections(locale_from_request(request))},
+    )
 
 
 def offer(request):
     return render(request, "legal/offer.html")
+
+
+def rights(request):
+    return render(request, "legal/rights.html")
+
+
+def cookies(request):
+    from django.shortcuts import redirect
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    from apps.accounts.legal import record_consent
+
+    choice = request.POST.get("choice", "")
+    target = request.META.get("HTTP_REFERER", "/")
+    if not url_has_allowed_host_and_scheme(target, {request.get_host()}):
+        target = "/"
+    if request.method != "POST" or choice not in {"necessary", "counters"}:
+        return redirect(target)
+    record_consent(None, "cookies", choice == "counters", "banner")
+    response = redirect(target)
+    response.set_cookie(
+        "qr_cookies",
+        choice,
+        max_age=60 * 60 * 24 * 180,
+        samesite="Lax",
+        secure=settings.SESSION_COOKIE_SECURE,
+    )
+    return response
 
 
 def help_page(request):
