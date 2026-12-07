@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.offer.title' %}{% endblock %}
+{% block meta %}
+  <meta name="description" content="{% t 'pages.offer.lead' %}" />
+{% endblock %}
+{% block content %}
+  <article class="sheet">
+  <h1>{% t 'pages.offer.title' %}</h1>
+  <p>{% t 'pages.meta.notLegal' %}</p>
+  <p>{% t 'pages.offer.lead' %}</p>
+  <p>{% t 'pages.offer.body' %}</p>
+  {% if payments_enabled %}
+    <p>{% t 'pages.offer.paymentsOn' %}</p>
+  {% else %}
+    <p>{% t 'pages.offer.paymentsOff' %}</p>
+  {% endif %}
+  {% if payment_recipient or payment_inn %}
+    <p>{{ payment_recipient }} {{ payment_inn }}</p>
+  {% else %}
+    <p>{% t 'pages.offer.requisitesMissing' %}</p>
+  {% endif %}
+  <p><a href="{% url 'privacy' %}">{% t 'pages.landing.privacy' %}</a></p>
+  </article>
+{% endblock %}

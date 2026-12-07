@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static pages_tags %}
+{% block title %}{% t 'pages.place.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.place.title' %}</h1>
+  {% if state == "missing" %}
+    <p>{% t 'pages.place.missing' %}</p>
+  {% elif state == "saved" %}
+    <p>{% t 'pages.place.saved' %}</p>
+  {% elif state == "consent" %}
+    <p>{% t 'pages.place.lead' %}</p>
+  {% else %}
+    <p>{% t 'pages.place.lead' %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label>
+          <input type="checkbox" name="consent" value="yes" />
+          {% t 'pages.place.consent' %}
+        </label>
+      </p>
+      <p>
+        <label>{% t 'pages.place.lat' %} <input name="lat" inputmode="decimal" /></label>
+      </p>
+      <p>
+        <label>{% t 'pages.place.lng' %} <input name="lng" inputmode="decimal" /></label>
+      </p>
+      <p><button type="submit">{% t 'pages.place.send' %}</button></p>
+    </form>
+    <script src="{% static 'place.js' %}"></script>
+  {% endif %}
+{% endblock %}

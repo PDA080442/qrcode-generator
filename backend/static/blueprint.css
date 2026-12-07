@@ -1,0 +1,134 @@
+/* Blueprint tokens. The default theme is provisional: DESIGN.md section 3 leaves the light/dark default open. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+canvas,
+svg {
+  max-width: 100%;
+}
+:root,
+[data-theme="blueprint"] {
+  --color-bg: #0e3b66;
+  --color-surface: #0a2e52;
+  --color-text: #f5f9ff;
+  --color-muted: #8db3d6;
+  --color-line: #bfe0ff;
+  --color-grid: #1e5a94;
+  --color-marker: #ffd23f;
+  --color-marker-ink: #0e3b66;
+  --color-ok: #6de3a0;
+  --color-danger: #ff6b5b;
+  --color-focus: #ffd23f;
+  --color-qr-ink: #0e3b66;
+  --color-qr-paper: #f5f9ff;
+  --shadow: 0 8px 24px rgb(0 0 0 / 28%);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+[data-theme="paper"] {
+  --color-bg: #f5f9ff;
+  --color-surface: #ffffff;
+  --color-text: #0e3b66;
+  --color-muted: #1e5a94;
+  --color-line: #1e5a94;
+  --color-grid: #d5e6f7;
+  --color-marker: #ffd23f;
+  --color-marker-ink: #0e3b66;
+  --color-ok: #0e6b45;
+  --color-danger: #9e2b22;
+  --color-focus: #6b5200;
+  --color-qr-ink: #0e3b66;
+  --color-qr-paper: #f5f9ff;
+  --shadow: 0 1px 0 #1e5a94;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+[data-theme="scan"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #000000;
+  --color-muted: #000000;
+  --color-line: #000000;
+  --color-grid: #000000;
+  --color-marker: #000000;
+  --color-marker-ink: #ffffff;
+  --color-ok: #000000;
+  --color-danger: #000000;
+  --color-focus: #000000;
+  --color-qr-ink: #000000;
+  --color-qr-paper: #ffffff;
+  --shadow: none;
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-0: 0;
+  --radius-1: 2px;
+  --font-display: "Tektur", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --leading: 1.45;
+  --duration-instant: 0ms;
+  --ease: linear;
+  --tap: 2.75rem;
+  font-family: var(--font-body);
+  line-height: var(--leading);
+}
+
+[data-motion="reduce"] {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+  --shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
+  .motion-decor {
+    animation: none !important;
+  }
+}
+
+[data-theme="scan"] .motion-decor,
+[data-theme="scan"] .drawing-grid,
+[data-motion="reduce"] .motion-decor {
+  animation: none !important;
+  display: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}

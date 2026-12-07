@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.embed.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.embed.title' %}</h1>
+  <p>{% t 'pages.embed.lead' %}</p>
+  <p>{{ url }}</p>
+{% endblock %}

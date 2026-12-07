@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.notFound.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.notFound.title' %}</h1>
+  <p>{% t 'pages.notFound.body' %}</p>
+  <p><a href="{% url 'landing' %}">{% t 'pages.notFound.home' %}</a></p>
+{% endblock %}

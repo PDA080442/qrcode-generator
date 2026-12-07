@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "name": "good",
+      "text": "https://example.com",
+      "ecc": "M",
+      "logo": false,
+      "style": {
+        "foreground": "#000000",
+        "background": "#ffffff",
+        "gradientTo": null,
+        "logoScale": 0,
+        "transparent": false
+      },
+      "print": {},
+      "report": {
+        "score": 97,
+        "passed": true,
+        "printAllowed": true,
+        "downloadAllowed": true,
+        "reasons": [],
+        "factors": {
+          "contrast": 100,
+          "logo": 100,
+          "module": 100,
+          "quiet": 100,
+          "capacity": 80
+        },
+        "contrast": 21.0,
+        "logoArea": 0.0,
+        "moduleMm": 0.91,
+        "recommendedSideMm": 20.0,
+        "quiet": 4,
+        "version": 2,
+        "ecc": "M",
+        "fill": 0.73,
+        "pixels": 354,
+        "pixelsCapped": false
+      }
+    },
+    {
+      "name": "contrast",
+      "text": "https://example.com",
+      "ecc": "M",
+      "logo": false,
+      "style": {
+        "foreground": "#999999",
+        "background": "#ffffff",
+        "gradientTo": null,
+        "logoScale": 0,
+        "transparent": false
+      },
+      "print": {},
+      "report": {
+        "score": 86,
+        "passed": false,
+        "printAllowed": false,
+        "downloadAllowed": true,
+        "reasons": [
+          "contrast"
+        ],
+        "factors": {
+          "contrast": 63,
+          "logo": 100,
+          "module": 100,
+          "quiet": 100,
+          "capacity": 80
+        },
+        "contrast": 2.85,
+        "logoArea": 0.0,
+        "moduleMm": 0.91,
+        "recommendedSideMm": 20.0,
+        "quiet": 4,
+        "version": 2,
+        "ecc": "M",
+        "fill": 0.73,
+        "pixels": 354,
+        "pixelsCapped": false
+      }
+    },
+    {
+      "name": "inversion",
+      "text": "https://example.com",
+      "ecc": "M",
+      "logo": false,
+      "style": {
+        "foreground": "#ffffff",
+        "background": "#000000",
+        "gradientTo": null,
+        "logoScale": 0,
+        "transparent": false
+      },
+      "print": {},
+      "report": {
+        "score": 97,
+        "passed": false,
+        "printAllowed": false,
+        "downloadAllowed": true,
+        "reasons": [
+          "inversion"
+        ],
+        "factors": {
+          "contrast": 100,
+          "logo": 100,
+          "module": 100,
+          "quiet": 100,
+          "capacity": 80
+        },
+        "contrast": 21.0,
+        "logoArea": 0.0,
+        "moduleMm": 0.91,
+        "recommendedSideMm": 20.0,
+        "quiet": 4,
+        "version": 2,
+        "ecc": "M",
+        "fill": 0.73,
+        "pixels": 354,
+        "pixelsCapped": false
+      }
+    },
+    {
+      "name": "logo",
+      "text": "https://example.com",
+      "ecc": "M",
+      "logo": true,
+      "style": {
+        "foreground": "#000000",
+        "background": "#ffffff",
+        "gradientTo": null,
+        "logoScale": 0.6,
+        "transparent": false
+      },
+      "print": {},
+      "report": {
+        "score": 80,
+        "passed": true,
+        "printAllowed": true,
+        "downloadAllowed": true,
+        "reasons": [
+          "logo"
+        ],
+        "factors": {
+          "contrast": 100,
+          "logo": 0,
+          "module": 100,
+          "quiet": 100,
+          "capacity": 100
+        },
+        "contrast": 21.0,
+        "logoArea": 0.36,
+        "moduleMm": 0.81,
+        "recommendedSideMm": 20.0,
+        "quiet": 4,
+        "version": 3,
+        "ecc": "H",
+        "fill": 0.79,
+        "pixels": 354,
+        "pixelsCapped": false
+      }
+    },
+    {
+      "name": "module",
+      "text": "https://example.com",
+      "ecc": "M",
+      "logo": false,
+      "style": {
+        "foreground": "#000000",
+        "background": "#ffffff",
+        "gradientTo": null,
+        "logoScale": 0,
+        "transparent": false
+      },
+      "print": {
+        "distanceMm": 300,
+        "sideMm": 8
+      },
+      "report": {
+        "score": 79,
+        "passed": true,
+        "printAllowed": true,
+        "downloadAllowed": true,
+        "reasons": [
+          "module"
+        ],
+        "factors": {
+          "contrast": 100,
+          "logo": 100,
+          "module": 27,
+          "quiet": 100,
+          "capacity": 80
+        },
+        "contrast": 21.0,
+        "logoArea": 0.0,
+        "moduleMm": 0.24,
+        "recommendedSideMm": 30.0,
+        "quiet": 4,
+        "version": 2,
+        "ecc": "M",
+        "fill": 0.73,
+        "pixels": 128,
+        "pixelsCapped": false
+      }
+    }
+  ]
+}

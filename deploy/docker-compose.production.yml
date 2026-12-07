@@ -1,0 +1,19 @@
+services:
+  postgres:
+    restart: unless-stopped
+  backend:
+    environment:
+      DJANGO_ENV: production
+      DJANGO_DEBUG: "false"
+      ENABLE_HSTS: "true"
+      SESSION_COOKIE_SECURE: "true"
+      CSRF_COOKIE_SECURE: "true"
+    restart: unless-stopped
+  nginx:
+    environment:
+      TLS_MODE: provided
+      WWW_REDIRECT: ${WWW_REDIRECT:-true}
+    ports: !override
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped

@@ -1,0 +1,3 @@
+# Example only. Paths and the schedule are local configuration, not a retention policy
+# for personal data. Source an env file that is not stored in git.
+15 3 * * * set -a; . /etc/qr.env; set +a; /opt/qr/deploy/backup/backup.sh

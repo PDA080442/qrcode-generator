@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.redirect.missingTitle' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  {% if state == "password" %}
+    <h1>{% t 'pages.redirect.passwordTitle' %}</h1>
+    <p>{% t 'pages.redirect.passwordBody' %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <label>
+        {% t 'pages.redirect.passwordLabel' %}
+        <input type="password" name="password" autocomplete="current-password" />
+      </label>
+      <button type="submit">{% t 'pages.redirect.passwordSubmit' %}</button>
+    </form>
+  {% elif state == "warning" %}
+    <h1>{% t 'pages.redirect.warningTitle' %}</h1>
+    <p>{% t 'pages.redirect.warningBody' %}</p>
+    <p>{{ host }}</p>
+    <form method="post" action="/report/">
+      {% csrf_token %}
+      <input type="hidden" name="host" value="{{ host }}" />
+      <label>
+        {% t 'pages.redirect.report' %}
+        <textarea name="note" maxlength="500"></textarea>
+      </label>
+      <button type="submit">{% t 'pages.redirect.reportSubmit' %}</button>
+    </form>
+  {% elif state == "disabled" %}
+    <h1>{% t 'pages.redirect.disabledTitle' %}</h1>
+    <p>{% t 'pages.redirect.disabledBody' %}</p>
+  {% elif state == "expired" %}
+    <h1>{% t 'pages.redirect.expiredTitle' %}</h1>
+    <p>{% t 'pages.redirect.expiredBody' %}</p>
+  {% elif state == "retired" %}
+    <h1>{% t 'pages.redirect.retiredTitle' %}</h1>
+    <p>{% t 'pages.redirect.retiredBody' %}</p>
+  {% elif state == "reported" %}
+    <h1>{% t 'pages.redirect.reportedTitle' %}</h1>
+    <p>{% t 'pages.redirect.reportedBody' %}</p>
+  {% else %}
+    <h1>{% t 'pages.redirect.missingTitle' %}</h1>
+    <p>{% t 'pages.redirect.missingBody' %}</p>
+  {% endif %}
+{% endblock %}

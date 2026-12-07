@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.errors.title' %}{% endblock %}
+{% block meta %}
+  <meta name="robots" content="noindex, nofollow" />
+{% endblock %}
+{% block content %}
+  <h1>{% t 'pages.errors.title' %}</h1>
+  <p>{% t 'pages.errors.lead' %}</p>
+  <ul>
+    <li>400</li>
+    <li>401</li>
+    <li>403</li>
+    <li>404</li>
+    <li>409</li>
+    <li>422</li>
+    <li>429</li>
+    <li>500</li>
+  </ul>
+  <p>{% t 'pages.guide.fields' %}</p>
+{% endblock %}

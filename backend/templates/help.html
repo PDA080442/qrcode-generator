@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load pages_tags %}
+{% block title %}{% t 'pages.help.title' %}{% endblock %}
+{% block meta %}
+  <meta name="description" content="{% t 'pages.help.lead' %}" />
+{% endblock %}
+{% block content %}
+  <article class="sheet">
+    <h1>{% t 'pages.help.title' %}</h1>
+    <p>{% t 'pages.meta.notLegal' %}</p>
+    <p>{% t 'pages.help.lead' %}</p>
+    <section id="scan">
+      <h2>{% t 'pages.help.scanTitle' %}</h2>
+      <p>{% t 'pages.help.scanBody' %}</p>
+    </section>
+    <section id="dynamic">
+      <h2>{% t 'pages.help.dynamicTitle' %}</h2>
+      <p>{% t 'pages.help.dynamicBody' %}</p>
+    </section>
+    <section id="honest">
+      <h2>{% t 'pages.help.honestTitle' %}</h2>
+      <p>{% t 'pages.help.honestBody' %}</p>
+    </section>
+    <section id="print">
+      <h2>{% t 'pages.help.printTitle' %}</h2>
+      <p>{% t 'pages.help.printBody' %}</p>
+    </section>
+    <section id="size">
+      <h2>{% t 'pages.help.sizeTitle' %}</h2>
+      <p>{% t 'pages.help.sizeBody' %}</p>
+    </section>
+    <section id="gost">
+      <h2>{% t 'pages.help.gostTitle' %}</h2>
+      <p>{% t 'pages.help.gostBody' %}</p>
+    </section>
+    <section id="sbp">
+      <h2>{% t 'pages.help.sbpTitle' %}</h2>
+      <p>{% t 'pages.help.sbpBody' %}</p>
+    </section>
+    <section id="wifi-card">
+      <h2>{% t 'pages.help.wifiCardTitle' %}</h2>
+      <p>{% t 'pages.help.wifiCardBody' %}</p>
+    </section>
+    <section id="rights">
+      <h2>{% t 'pages.help.rightsTitle' %}</h2>
+      <p>{% t 'pages.help.rightsBody' %}</p>
+      <p><a href="{% url 'privacy' %}">{% t 'pages.landing.privacy' %}</a></p>
+    </section>
+    <section id="support">
+      <h2>{% t 'pages.help.supportTitle' %}</h2>
+      <p>{% t 'pages.help.supportBody' %}</p>
+      <p><a href="{% url 'support' %}">{% t 'pages.support.title' %}</a></p>
+    </section>
+    <section id="fallback">
+      <h2>{% t 'pages.help.fallbackTitle' %}</h2>
+      <p>{% t 'pages.help.fallbackBody' %}</p>
+    </section>
+    <section id="launch">
+      <h2>{% t 'pages.help.launchTitle' %}</h2>
+      <p>{% t 'pages.help.launchBody' %}</p>
+    </section>
+    <section id="unique">
+      <h2>{% t 'pages.help.uniqueTitle' %}</h2>
+      <p>{% t 'pages.help.uniqueBody' %}</p>
+    </section>
+    <p>{% t 'pages.help.disclaimer' %}</p>
+  </article>
+{% endblock %}

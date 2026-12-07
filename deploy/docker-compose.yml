@@ -1,0 +1,207 @@
+name: qr
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: qr-backend:${APP_VERSION:-0.14.0}
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DJANGO_ENV: ${DJANGO_ENV:-local}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      PROJECT_CONTACT_EMAIL: ${PROJECT_CONTACT_EMAIL:-}
+      APP_VERSION: ${APP_VERSION:-0.14.0}
+      PUBLIC_SIGNUP: ${PUBLIC_SIGNUP:-false}
+      REVIEWS_PUBLISHED: ${REVIEWS_PUBLISHED:-false}
+      LEADS_ENABLED: ${LEADS_ENABLED:-false}
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+      SITE_COUNTERS: ${SITE_COUNTERS:-false}
+      PUBLIC_INDEX: ${PUBLIC_INDEX:-false}
+      SUPPORT_INTAKE: ${SUPPORT_INTAKE:-false}
+      WALLET_APPLE_CERT: ${WALLET_APPLE_CERT:-}
+      WALLET_GOOGLE_ISSUER: ${WALLET_GOOGLE_ISSUER:-}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      GOOGLE_ADS_ID: ${GOOGLE_ADS_ID:-}
+      PAYMENT_RECIPIENT: ${PAYMENT_RECIPIENT:-}
+      PAYMENT_INN: ${PAYMENT_INN:-}
+      DATA_REGION: ${DATA_REGION:-}
+      SUBJECT_RESPONSE_DAYS: ${SUBJECT_RESPONSE_DAYS:-10}
+      REDIRECT_KEY_ALPHABET: ${REDIRECT_KEY_ALPHABET:-23456789abcdefghjkmnpqrstuvwxyz}
+      REDIRECT_KEY_LENGTH: ${REDIRECT_KEY_LENGTH:-8}
+      REDIRECT_STATUS: ${REDIRECT_STATUS:-302}
+      REDIRECT_SCHEME: ${REDIRECT_SCHEME:-https}
+      REDIRECT_CACHE_SECONDS: ${REDIRECT_CACHE_SECONDS:-5}
+      GEO_SOURCE: ${GEO_SOURCE:-none}
+      ACCOUNT_DELETE_DYNAMIC: ${ACCOUNT_DELETE_DYNAMIC:-retire}
+      LANDING_BASE_HOST: ${LANDING_BASE_HOST:-}
+      STATUS_CHANNEL: ${STATUS_CHANNEL:-}
+      ANALYTICS_COLLECTION: ${ANALYTICS_COLLECTION:-false}
+      SHOWCASE_COUNTER: ${SHOWCASE_COUNTER:-false}
+      SCAN_IP_MODE: ${SCAN_IP_MODE:-none}
+      SCAN_RETENTION_DAYS: ${SCAN_RETENTION_DAYS:-0}
+      AGGREGATE_RETENTION_DAYS: ${AGGREGATE_RETENTION_DAYS:-0}
+      SCAN_DEDUPE_SECONDS: ${SCAN_DEDUPE_SECONDS:-60}
+      SCAN_VISITOR_SALT: ${SCAN_VISITOR_SALT:-provisional}
+      GEOIP_PATH: ${GEOIP_PATH:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      METRIKA_COUNTER_ID: ${METRIKA_COUNTER_ID:-}
+      ORG_ROLES: ${ORG_ROLES:-owner,admin,member,observer}
+      WHITE_LABEL_PLANS: ${WHITE_LABEL_PLANS:-}
+      TOTP_KEY: ${TOTP_KEY:-}
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-0}
+      API_RATE_WINDOW: ${API_RATE_WINDOW:-60}
+      BULK_ROW_LIMIT: ${BULK_ROW_LIMIT:-0}
+      WEBHOOK_TRANSPORT: ${WEBHOOK_TRANSPORT:-memory}
+      WEBHOOK_MAX_ATTEMPTS: ${WEBHOOK_MAX_ATTEMPTS:-3}
+      SESSION_MODE: ${SESSION_MODE:-cookie}
+      DJANGO_ADMIN_PATH: ${DJANGO_ADMIN_PATH:-staff-console}
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-console}
+      MAIL_FROM: ${MAIL_FROM:-}
+      AUTH_ATTEMPT_LIMIT: ${AUTH_ATTEMPT_LIMIT:-5}
+      AUTH_ATTEMPT_WINDOW: ${AUTH_ATTEMPT_WINDOW:-900}
+      AUTH_MIN_PASSWORD_LENGTH: ${AUTH_MIN_PASSWORD_LENGTH:-12}
+      ASSET_MAX_BYTES: ${ASSET_MAX_BYTES:-2097152}
+      INSPECT_BACKEND: ${INSPECT_BACKEND:-builtin}
+      BUILD_NUMBER: ${BUILD_NUMBER:-0}
+      TRUST_PROXY: "true"
+      ENABLE_HSTS: ${ENABLE_HSTS:-false}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      STORAGE_LOCAL_ROOT: /var/lib/qr/storage
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_REGION: ${S3_REGION:-}
+      QUEUE_BACKEND: ${QUEUE_BACKEND:-inline}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+      RATELIMIT_BACKEND: ${RATELIMIT_BACKEND:-memory}
+      RATELIMIT_RULES: "${RATELIMIT_RULES:-{}}"
+      REDIS_URL: ${REDIS_URL:-}
+      LOG_DIR: /var/log/qr
+      LOG_MAX_BYTES: ${LOG_MAX_BYTES:-10485760}
+      LOG_BACKUP_COUNT: ${LOG_BACKUP_COUNT:-5}
+      FRONTEND_DIST: /app/frontend_dist
+    volumes:
+      - storage:/var/lib/qr/storage
+      - logs:/var/log/qr
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  nginx:
+    build:
+      context: ./nginx
+    image: qr-nginx:${APP_VERSION:-0.14.0}
+    environment:
+      TLS_MODE: ${TLS_MODE:-off}
+      WWW_REDIRECT: ${WWW_REDIRECT:-false}
+      APEX_HOST: ${APEX_HOST:-}
+      CLIENT_MAX_BODY_SIZE: ${CLIENT_MAX_BODY_SIZE:-2m}
+      BACKEND_UPSTREAM: backend:8000
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ${TLS_CERT_DIR:-./certs}:/certs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["queue"]
+    restart: unless-stopped
+
+  celery:
+    image: qr-backend:${APP_VERSION:-0.14.0}
+    profiles: ["queue"]
+    entrypoint: ["celery", "-A", "infrastructure.celery_app:app", "worker", "--loglevel=INFO"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DJANGO_ENV: ${DJANGO_ENV:-local}
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      QUEUE_BACKEND: celery
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      STORAGE_LOCAL_ROOT: /var/lib/qr/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - storage:/var/lib/qr/storage
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:
+  logs:
